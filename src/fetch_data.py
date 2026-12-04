@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -9,7 +9,8 @@ import pandas as pd
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT_DIR / "cache"
 
-IONOSONDEN_URL = os.environ.get("IONOSONDEN_URL", "").strip()
+DEFAULT_IONOSONDEN_URL = "https://prop.kc2g.com/api/stations.json"
+IONOSONDEN_URL = os.environ.get("IONOSONDEN_URL", DEFAULT_IONOSONDEN_URL).strip()
 VERLAUF_STATIONEN = ("JR055", "DB049")
 
 
@@ -36,9 +37,9 @@ def speichere_json(pfad: Path, daten: Any) -> None:
 
 
 def hole_ionosonden_rohdaten() -> list[dict[str, Any]]:
-    """Lädt ionosonden.json von IONOSONDEN_URL, falls gesetzt."""
+    """Lädt aktuelle Ionosonden-Daten von KC2G."""
     if not IONOSONDEN_URL:
-        raise RuntimeError("IONOSONDEN_URL ist nicht gesetzt; nutze vorhandenen Cache.")
+        raise RuntimeError("IONOSONDEN_URL ist leer; nutze vorhandenen Cache.")
     req = urllib.request.Request(
         IONOSONDEN_URL,
         headers={"User-Agent": "hf-propagation-dashboard/1.0", "Accept": "application/json"},
@@ -111,7 +112,7 @@ def run_fetch() -> None:
             sonden_daten = hole_ionosonden_rohdaten()
             speichere_json(sonden_pfad, sonden_daten)
         except Exception as exc:
-            print(f"[WARN] Ionosonden-Abruf übersprungen/fehlgeschlagen, nutze Cache: {exc}")
+            print(f"[WARN] Ionosonden-Abruf fehlgeschlagen, nutze Cache: {exc}")
 
     aktualisiere_ionosonden_verlauf(sonden_daten, verlauf_pfad)
 
