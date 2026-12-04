@@ -3,13 +3,17 @@ import json
 import os
 from pathlib import Path
 from typing import Any
+import urllib.request
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT_DIR / "cache"
 
+IONOSONDEN_URL = os.environ.get("IONOSONDEN_URL", "").strip()
+VERLAUF_STATIONEN = ("JR055", "DB049")
+
 
 def ist_cache_aktuell(pfad: Path, max_alter_stunden: float) -> bool:
-    """Prüft, ob eine Cache-Datei existiert, nicht leer ist und jünger als max_alter_stunden ist."""
     if not pfad.exists() or pfad.stat().st_size == 0:
         return False
     alter_sek = datetime.now(timezone.utc).timestamp() - pfad.stat().st_mtime
@@ -31,77 +35,85 @@ def speichere_json(pfad: Path, daten: Any) -> None:
     os.replace(tmp_pfad, pfad)
 
 
-def akkumuliere_reihe(
-    pfad: Path,
-    neue_punkte: list[dict[str, Any]],
-    zeit_schluessel: str = "ts",
-    behalte_stunden: float = 24.0,
-) -> list[dict[str, Any]]:
-    """Führt neue Messpunkte mit vorhandenen zusammen, dedupliziert und schneidet alte Einträge ab."""
-    vorhanden = lade_json(pfad, default=[])
-    merged: dict[str, dict[str, Any]] = {
-        eintrag[zeit_schluessel]: eintrag for eintrag in vorhanden if zeit_schluessel in eintrag
-    }
-    for eintrag in neue_punkte:
-        if zeit_schluessel in eintrag:
-            merged[eintrag[zeit_schluessel]] = eintrag
-
-    grenze = datetime.now(timezone.utc) - timedelta(hours=behalte_stunden)
-    gefiltert: list[dict[str, Any]] = []
-    for eintrag in merged.values():
-        ts_raw = str(eintrag[zeit_schluessel]).replace("Z", "+00:00")
-        if datetime.fromisoformat(ts_raw) >= grenze:
-            gefiltert.append(eintrag)
-
-    gefiltert.sort(key=lambda x: x[zeit_schluessel])
-    speichere_json(pfad, gefiltert)
-    return gefiltert
+def hole_ionosonden_rohdaten() -> list[dict[str, Any]]:
+    """Lädt ionosonden.json von IONOSONDEN_URL, falls gesetzt."""
+    if not IONOSONDEN_URL:
+        raise RuntimeError("IONOSONDEN_URL ist nicht gesetzt; nutze vorhandenen Cache.")
+    req = urllib.request.Request(
+        IONOSONDEN_URL,
+        headers={"User-Agent": "hf-propagation-dashboard/1.0", "Accept": "application/json"},
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        daten = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(daten, list):
+        raise ValueError("Unerwartetes Format für ionosonden.json (Liste erwartet).")
+    return daten
 
 
-def hole_schnelle_daten() -> dict[str, Any]:
-    """Platzhalter für Daten, die bei jedem Cron-Lauf aktualisiert werden sollen (z. B. WSPR, Bz, Kp)."""
-    now_iso = datetime.now(timezone.utc).isoformat()
-    return {
-        "updated_at": now_iso,
-        "punkte_24h": [{"ts": now_iso, "bz": 0.0, "kp": 2.0}],
-    }
+def aktualisiere_ionosonden_verlauf(sonden_daten: list[dict[str, Any]], verlauf_pfad: Path) -> None:
+    """Führt neue JR055/DB049-Werte mit cache/ionosonden_verlauf.csv zusammen (7 Tage)."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    if verlauf_pfad.exists() and verlauf_pfad.stat().st_size > 0:
+        df_verlauf = pd.read_csv(verlauf_pfad)
+    else:
+        df_verlauf = pd.DataFrame(columns=["time", "station", "muf", "fof2"])
 
+    neue_eintraege = []
+    for eintrag in sonden_daten:
+        if not isinstance(eintrag, dict):
+            continue
+        code = eintrag.get("station", {}).get("code", "") if isinstance(eintrag.get("station"), dict) else ""
+        if code in VERLAUF_STATIONEN:
+            t_str = eintrag.get("time")
+            mufd = eintrag.get("mufd")
+            fof2 = eintrag.get("fof2")
+            if t_str and mufd is not None and fof2 is not None:
+                try:
+                    muf_v = float(mufd)
+                    fof2_v = float(fof2)
+                except (TypeError, ValueError):
+                    continue
+                if 1.0 <= fof2_v <= 16.0 and 2.0 <= muf_v <= 50.0:
+                    neue_eintraege.append({
+                        "time": str(t_str),
+                        "station": code,
+                        "muf": muf_v,
+                        "fof2": fof2_v,
+                    })
 
-def hole_taegliche_daten() -> dict[str, Any]:
-    """Platzhalter für Daten, die nur ca. 1x pro Tag (z. B. max_alter_stunden=23.5) geladen werden sollen."""
-    return {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "station": "Juliusruh",
-        "muf3000_info": (
-            "Die MUF(3000) – die maximale nutzbare Frequenz für eine Sprungdistanz von 3.000 Kilometern – "
-            "gibt an, bis zu welcher Funkfrequenz ein flach abgestrahltes Kurzwellensignal noch von der "
-            "Ionosphäre zur Erde zurückreflektiert wird, statt ins Weltall zu entweichen."
-        ),
-    }
+    if neue_eintraege:
+        df_verlauf = pd.concat([df_verlauf, pd.DataFrame(neue_eintraege)], ignore_index=True)
+
+    if not df_verlauf.empty:
+        df_verlauf["time_utc"] = pd.to_datetime(df_verlauf["time"], errors="coerce", utc=True)
+        df_verlauf["muf"] = pd.to_numeric(df_verlauf["muf"], errors="coerce")
+        df_verlauf["fof2"] = pd.to_numeric(df_verlauf["fof2"], errors="coerce")
+        df_verlauf = df_verlauf.dropna(subset=["time_utc", "muf", "fof2"])
+        df_verlauf = df_verlauf[(df_verlauf["fof2"] <= 16.0) & (df_verlauf["muf"] <= 50.0)]
+        df_verlauf = df_verlauf.drop_duplicates(subset=["time", "station"]).sort_values("time_utc")
+
+        if not df_verlauf.empty:
+            grenze_7d = df_verlauf["time_utc"].max() - pd.Timedelta(days=7)
+            df_verlauf = df_verlauf[df_verlauf["time_utc"] >= grenze_7d]
+
+        df_verlauf[["time", "station", "muf", "fof2"]].to_csv(verlauf_pfad, index=False)
 
 
 def run_fetch() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    sonden_pfad = CACHE_DIR / "ionosonden.json"
+    verlauf_pfad = CACHE_DIR / "ionosonden_verlauf.csv"
 
-    # 1. Bei jedem Lauf prüfen/laden (max_alter_stunden=0.0)
-    schnell_pfad = CACHE_DIR / "wspr_bz_kp_raw.json"
-    akku_pfad = CACHE_DIR / "reihe_24h_akku.json"
-    if not ist_cache_aktuell(schnell_pfad, max_alter_stunden=0.0):
+    sonden_daten = lade_json(sonden_pfad, default=[])
+    if not ist_cache_aktuell(sonden_pfad, max_alter_stunden=0.25):
         try:
-            frisch = hole_schnelle_daten()
-            speichere_json(schnell_pfad, frisch)
-            akkumuliere_reihe(akku_pfad, frisch.get("punkte_24h", []), zeit_schluessel="ts", behalte_stunden=24.0)
+            sonden_daten = hole_ionosonden_rohdaten()
+            speichere_json(sonden_pfad, sonden_daten)
         except Exception as exc:
-            print(f"[WARN] Schneller Download fehlgeschlagen, nutze vorhandenen Cache: {exc}")
+            print(f"[WARN] Ionosonden-Abruf übersprungen/fehlgeschlagen, nutze Cache: {exc}")
 
-    # 2. Nur ca. 1x täglich laden (max_alter_stunden=23.5)
-    taeglich_pfad = CACHE_DIR / "juliusruh_daily.json"
-    if not ist_cache_aktuell(taeglich_pfad, max_alter_stunden=23.5):
-        try:
-            taeglich = hole_taegliche_daten()
-            speichere_json(taeglich_pfad, taeglich)
-        except Exception as exc:
-            print(f"[WARN] Täglicher Download fehlgeschlagen, nutze vorhandenen Cache: {exc}")
+    aktualisiere_ionosonden_verlauf(sonden_daten, verlauf_pfad)
 
 
 if __name__ == "__main__":
