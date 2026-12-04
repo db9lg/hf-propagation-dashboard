@@ -1,0 +1,57 @@
+name: Update HF Propagation Dashboard
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: hf-dashboard-pipeline
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Abhängigkeiten installieren
+        run: pip install -r requirements.txt
+
+      - name: Daten-Cache wiederherstellen
+        id: data-cache
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: hf-data-cache-${{ github.run_id }}
+          restore-keys: |
+            hf-data-cache-
+
+      - name: 1. Daten herunterladen und akkumulieren
+        run: python src/fetch_data.py
+
+      - name: 2. Daten verarbeiten
+        run: python src/process_data.py
+
+      - name: 3. Diagramme und HTML erzeugen
+        run: python src/render_html.py
+
+      - name: Pages-Artefakt hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Auf GitHub Pages deployen
+        uses: actions/deploy-pages@v4
