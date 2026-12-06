@@ -48,9 +48,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs
+          git add -f docs processed
           if git diff --staged --quiet; then
-            echo "Keine Änderungen in docs/ – nichts zu committen."
+            echo "Keine Änderungen in docs/ oder processed/ – nichts zu committen."
             exit 0
           fi
           git commit -m "${{ inputs.commit_message }}"
