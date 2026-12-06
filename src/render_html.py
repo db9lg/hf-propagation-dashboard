@@ -1977,9 +1977,20 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
     swpc_ui = render_swpc_block(docs_dir)
     wspr_html = render_wspr_block(docs_dir)
 
+    if not isinstance(solar_ui, dict):
+        solar_ui = {"status_html": "", "band_karten_html": "", "sections_html": ""}
+
+    if isinstance(swpc_ui, str):
+        try:
+            swpc_ui = json.loads(swpc_ui)
+        except Exception:
+            swpc_ui = {"status_html": "", "sections_html": swpc_ui}
+    if not isinstance(swpc_ui, dict):
+        swpc_ui = {"status_html": "", "sections_html": ""}
+
     band_grid_html = (
-        f'<div id="baender" class="band-grid">{solar_ui["band_karten_html"]}</div>'
-        if solar_ui["band_karten_html"]
+        f'<div id="baender" class="band-grid">{solar_ui.get("band_karten_html", "")}</div>'
+        if solar_ui.get("band_karten_html")
         else ""
     )
 
@@ -2013,7 +2024,7 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
         '<p class="subtitle">Live-Ionosonden, Sprungdistanz, WSPR-Ausbreitung ab DL, Solar Flux (F10.7) &amp; Sonnenwind</p>',
         '<div class="status-bar">',
         f'<div class="status-item"><strong>Letzte Aktualisierung:</strong> {jetzt_de}</div>',
-        solar_ui["status_html"],
+        solar_ui.get("status_html", ""),
         swpc_ui.get("status_html", ""),
         "</div>",
         '<nav class="toc-bar"><strong>Schnellwahl:</strong>',
@@ -2035,7 +2046,7 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
         "</nav>",
         band_grid_html,
         iono_html,
-        solar_ui["sections_html"],
+        solar_ui.get("sections_html", ""),
         swpc_ui.get("sections_html", ""),
         wspr_html,
         "<footer>Quellen: BKG Geodätisches Observatorium Wettzell (WESIS F10.7), GFZ Potsdam, DRAO Ottawa/Penticton &amp; SILSO, Ionosonden via KC2G (Juliusruh JR055 / IAP Kühlungsborn, Dourbes DB049 u. a.; GIRO / INGV / WWROF) sowie Natural Earth / schematische Kartenumrisse &bull; Zyklusvergleich nach K9LA</footer>",
@@ -2045,7 +2056,6 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
     ausgabe_pfad = docs_dir / "index.html"
     ausgabe_pfad.write_text("\n".join(html_teile), encoding="utf-8")
     return ausgabe_pfad
-
 
 if __name__ == "__main__":
     run_render()
