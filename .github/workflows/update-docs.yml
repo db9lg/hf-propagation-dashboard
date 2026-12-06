@@ -2,7 +2,7 @@ name: Update Docs
 
 on:
   schedule:
-    - cron: "0 * * * *" # stündlich (optional – bei Bedarf entfernen oder anpassen)
+    - cron: "13 * * * *" # stündlich (optional – bei Bedarf entfernen oder anpassen)
   workflow_dispatch: # jederzeit manuell auf GitHub startbar
 
 permissions:
