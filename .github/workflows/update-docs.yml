@@ -1,0 +1,50 @@
+name: Update Docs
+
+on:
+  schedule:
+    - cron: "0 * * * *" # stündlich (optional – bei Bedarf entfernen oder anpassen)
+  workflow_dispatch: # jederzeit manuell auf GitHub startbar
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Daten holen, verarbeiten und HTML rendern
+        run: |
+          python src/fetch_data.py
+          python src/process_data.py
+          python src/render_html.py
+
+      - name: Nur bei Änderungen in docs/ committen und pushen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # docs/ trotz .gitignore vormerken
+          git add -f docs/
+
+          # Prüfen, ob im Staging-Bereich tatsächlich Änderungen liegen
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen in docs/ – kein Commit und kein Push nötig."
+            exit 0
+          fi
+
+          git commit -m "Update dashboard docs"
+          git pull --rebase origin main
+          git push origin main
