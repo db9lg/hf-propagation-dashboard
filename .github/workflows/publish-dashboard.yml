@@ -34,6 +34,11 @@ jobs:
             pip install -r requirements.txt
           fi
 
+      - name: Fetch source data
+        env:
+          TZ: Europe/Berlin
+        run: python src/fetch_data.py
+
       - name: Process propagation data
         env:
           TZ: Europe/Berlin
@@ -44,7 +49,7 @@ jobs:
           TZ: Europe/Berlin
         run: python src/render_html.py
 
-      - name: Commit and push docs/ if changed
+      - name: Commit and push docs/ and processed/ if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
