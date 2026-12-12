@@ -6,12 +6,11 @@ import struct
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import matplotlib.dates as mdates
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize
+import matplotlib.dates as mdates
+from matplotlib.patches import Patch
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
-from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
@@ -144,7 +143,6 @@ def _finde_shapefile(docs_dir: Path) -> str | None:
         ROOT_DIR / "ne_50m_admin_0_countries.shp",
         ROOT_DIR / "ne_110m_admin_0_countries.shp",
         docs_dir / "ne_50m_admin_0_countries.shp",
-        docs_dir / "ne_110m_admin_0_countries.shx",
     ]
     for pfad in kandidaten:
         if pfad.suffix == ".shp" and pfad.exists():
@@ -1167,6 +1165,7 @@ def render_solar_weather_block(docs_dir: Path = DOCS_DIR) -> dict[str, str]:
         "sections_html": sections_html,
     }
 
+
 def render_swpc_block(docs_dir: Path = DOCS_DIR) -> str:
     """Erzeugt GOES-Röntgenfluss (7d) und DSCOVR Sonnenwind/Bz (7d) in docs/."""
     docs_dir.mkdir(parents=True, exist_ok=True)
@@ -1348,6 +1347,118 @@ def render_swpc_block(docs_dir: Path = DOCS_DIR) -> str:
         "sections_html": goes_card_html + wind_card_html,
     }
 
+def _render_bz_kp_untere_baender_html(data: dict[str, Any], docs_dir: Path) -> str:
+    """Rendert die 3j-Auswertung (Bz & Kp vs. 40m / 80m / 160m) in docs/."""
+    info_3j = data.get("bz_kp_3j")
+    if not isinstance(info_3j, dict):
+        return ""
+
+    nach_bz = info_3j.get("nach_bz", [])
+    nach_kp = info_3j.get("nach_kp", [])
+    zeitreihe = info_3j.get("zeitreihe", [])
+    ueberlappend = int(info_3j.get("ueberlappende_spots", 0))
+    corr_bz = info_3j.get("korrelation_bz_snr")
+    corr_kp = info_3j.get("korrelation_kp_snr")
+
+    if ueberlappend == 0 and not zeitreihe:
+        return ""
+
+    fig_3j, (ax_bz_b, ax_kp_b) = plt.subplots(1, 2, figsize=(12.2, 4.6), dpi=150)
+    baender = ["40m", "80m", "160m"]
+    band_cols = {"40m": "#5c6bc0", "80m": "#8e44ad", "160m": "#4a148c"}
+
+    def _plot_regime_balken(ax_target: Any, eintraege: list[dict[str, Any]], titel: str) -> None:
+        if not eintraege:
+            ax_target.text(0.5, 0.5, "Keine Daten vorhanden", ha="center", va="center", transform=ax_target.transAxes)
+            ax_target.set_title(titel, fontsize=10.5, fontweight="bold")
+            return
+
+        labels = [str(e.get("regime", "")) for e in eintraege]
+        x_idx = np.arange(len(labels))
+        breite = 0.25
+
+        for idx_b, b_lbl in enumerate(baender):
+            werte = [
+                float((e.get("baender", {}).get(b_lbl, {}) or {}).get("spots") or 0)
+                for e in eintraege
+            ]
+            offset = (idx_b - 1) * breite
+            ax_target.bar(
+                x_idx + offset,
+                werte,
+                width=breite,
+                color=band_cols[b_lbl],
+                alpha=0.88,
+                label=b_lbl,
+            )
+
+        ax_target.set_xticks(x_idx)
+        ax_target.set_xticklabels(labels, rotation=15, ha="right", fontsize=8.5)
+        ax_target.set_ylabel("Anzahl WSPR-Spots", fontsize=9.5)
+        ax_target.set_title(titel, fontsize=10.5, fontweight="bold", pad=10)
+        ax_target.grid(axis="y", linestyle="--", alpha=0.35)
+        ax_target.spines["top"].set_visible(False)
+        ax_target.spines["right"].set_visible(False)
+        ax_target.legend(loc="upper right", fontsize=8.5, framealpha=0.9)
+
+    _plot_regime_balken(ax_bz_b, nach_bz, "Untere Bänder nach Magnetfeld Bz")
+    _plot_regime_balken(ax_kp_b, nach_kp, "Untere Bänder nach Kp-Index")
+
+    fig_3j.suptitle(
+        f"3j: Bz / Kp & Untere Bänder (40m, 80m, 160m) – n={ueberlappend} zugeordnete Spots",
+        fontsize=12,
+        fontweight="bold",
+        color="#1f4e78",
+    )
+    fig_3j.tight_layout(rect=[0, 0.03, 1, 0.93])
+    fig_3j.savefig(docs_dir / "bz_kp_untere_baender.png")
+    plt.close(fig_3j)
+
+    corr_bz_str = f"{corr_bz:+.3f}" if isinstance(corr_bz, (int, float)) else "zu wenig Varianz/Spots"
+    corr_kp_str = f"{corr_kp:+.3f}" if isinstance(corr_kp, (int, float)) else "zu wenig Varianz/Spots"
+
+    tab_zeilen = []
+    for e in nach_bz:
+        reg_name = str(e.get("regime", "–"))
+        b_map = e.get("baender", {}) if isinstance(e.get("baender"), dict) else {}
+        zellen = []
+        for b_lbl in baender:
+            b_info = b_map.get(b_lbl, {}) or {}
+            cnt = int(b_info.get("spots") or 0)
+            snr_med = b_info.get("snr_median")
+            snr_txt = f"{float(snr_med):+.1f} dB" if isinstance(snr_med, (int, float)) else "–"
+            zellen.append(f'<td style="padding:0.35rem 0.5rem;text-align:right;">{cnt} ({snr_txt})</td>')
+        tab_zeilen.append(
+            f'<tr style="border-bottom:1px solid #eef2f6;">'
+            f'<td style="padding:0.35rem 0.5rem;font-weight:600;">{reg_name}</td>'
+            + "".join(zellen)
+            + "</tr>"
+        )
+
+    return (
+        '<div id="bz-kp-untere-baender" class="card">'
+        '<div class="card-head"><h2>3j. Korrelation Bz / Kp mit unteren Bändern (40m, 80m, 160m)</h2><a href="#top">&uarr; Nach oben</a></div>'
+        + _info_details_html(
+            "Gegenüberstellung der WSPR-Spot-Häufigkeit und des Median-SNR auf 40m, 80m und 160m in Abhängigkeit von der Nord-Süd-Komponente Bz des Sonnenwindes sowie dem 3h-Kp-Index.",
+            "Verknüpfung aus <code>processed/wspr.json</code>, <code>processed/swpc.json</code> (DSCOVR Bz) und <code>processed/solar_weather.json</code> (GFZ Kp).",
+            "Zeitliche Zuordnung der Spots auf 40m/80m/160m zu nahegelegenen Bz-Messwerten (±30 Min.) und dem jeweils gültigen 3h-Kp-Intervall; Korrelation (r) zwischen Bz/Kp und SNR nur bei ausreichender Stichprobe und Streuung.",
+            "Südliches Bz (&lt; 0 nT, besonders &le; -5 nT) und steigendes Kp gehen auf den unteren Bändern häufig mit erhöhter Absorption, Unruhe oder veränderten Reichweiten einher.",
+        )
+        + f'<p style="margin:0 0 0.7rem 0;font-size:0.88rem;color:#444;">'
+        f"<strong>Korrelation (r) mit SNR:</strong> Bz vs. SNR: <code>{corr_bz_str}</code> &bull; Kp vs. SNR: <code>{corr_kp_str}</code></p>"
+        + '<img src="bz_kp_untere_baender.png" alt="Korrelation Bz und Kp mit unteren Bändern">'
+        + '<div style="margin-top:0.85rem;overflow-x:auto;">'
+        + '<table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">'
+        + '<thead><tr style="background:#eef4fa;color:#1f4e78;border-bottom:2px solid #cdddec;">'
+        + '<th style="padding:0.4rem 0.5rem;">Bz-Zustand</th>'
+        + '<th style="padding:0.4rem 0.5rem;text-align:right;">40m (Spots / SNR)</th>'
+        + '<th style="padding:0.4rem 0.5rem;text-align:right;">80m (Spots / SNR)</th>'
+        + '<th style="padding:0.4rem 0.5rem;text-align:right;">160m (Spots / SNR)</th>'
+        + "</tr></thead><tbody>"
+        + "".join(tab_zeilen)
+        + "</tbody></table></div></div>"
+    )
+
 def render_wspr_block(docs_dir: Path = DOCS_DIR) -> str:
     """Erzeugt WSPR-Ausbreitungsrad, Karte, 160m-Spezial, Sporadic-E & Skip-Rechner."""
     docs_dir.mkdir(parents=True, exist_ok=True)
@@ -1363,7 +1474,7 @@ def render_wspr_block(docs_dir: Path = DOCS_DIR) -> str:
     df = pd.DataFrame(spots)
     parts: list[str] = []
 
-# 1. # WSPR-Ausbreitungsrad ab Deutschland (30°-Sektoren & 500-km-Ringe bis 4.000 km)
+    # 1. WSPR-Ausbreitungsrad ab Deutschland (30°-Sektoren & 500-km-Ringe bis 4.000 km)
     wspr_radar_html = ""
     top_n_pro_band_sektor = 10
 
@@ -1966,6 +2077,10 @@ def render_wspr_block(docs_dir: Path = DOCS_DIR) -> str:
     """
     parts.append(skip_rechner_html)
 
+    bz_kp_3j_html = _render_bz_kp_untere_baender_html(data, docs_dir)
+    if bz_kp_3j_html:
+        parts.append(bz_kp_3j_html)
+
     return "".join(parts)
 
 def run_render(docs_dir: Path = DOCS_DIR) -> Path:
@@ -2035,6 +2150,7 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
         '<a href="#f107-30d">1. F10.7 (30d)</a>',
         '<a href="#weltraum-30d">2. SN &amp; Ap (30d)</a>',
         '<a href="#kp-30d">3. Kp-Index (30d)</a>',
+        '<a href="#bz-kp-untere-baender">3j. Bz/Kp &amp; Untere Bänder</a>',
         '<a href="#goes-xray">4. GOES Flares (7d)</a>',
         '<a href="#sonnenwind-7d">5. Sonnenwind &amp; Bz (7d)</a>',
         '<a href="#gesamt-2024">6. F10.7 ab 2024</a>',
@@ -2056,6 +2172,7 @@ def run_render(docs_dir: Path = DOCS_DIR) -> Path:
     ausgabe_pfad = docs_dir / "index.html"
     ausgabe_pfad.write_text("\n".join(html_teile), encoding="utf-8")
     return ausgabe_pfad
+
 
 if __name__ == "__main__":
     run_render()

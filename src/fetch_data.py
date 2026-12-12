@@ -1,13 +1,13 @@
 from datetime import datetime, timezone
+import io
 import json
 import os
 from pathlib import Path
 from typing import Any
+import urllib.parse
 import urllib.request
-import pandas as pd
-import io
 import zipfile
-# ... deine bestehenden Imports ...
+import pandas as pd
 
 NE_50M_COUNTRIES_ZIP_URL = (
     "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip"
@@ -38,6 +38,29 @@ DEFAULT_WSPR_API_URL = "https://db1.wspr.live/"
 WSPR_API_URL = os.environ.get("WSPR_API_URL", DEFAULT_WSPR_API_URL).strip()
 WSPR_REF_GRID = os.environ.get("WSPR_REF_GRID", "JO40").strip().upper()
 
+
+def ist_cache_aktuell(pfad: Path, max_alter_stunden: float) -> bool:
+    if not pfad.exists() or pfad.stat().st_size == 0:
+        return False
+    alter_sek = datetime.now(timezone.utc).timestamp() - pfad.stat().st_mtime
+    return alter_sek < max_alter_stunden * 3600
+
+
+def lade_json(pfad: Path, default: Any) -> Any:
+    if not pfad.exists() or pfad.stat().st_size == 0:
+        return default
+    with pfad.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def speichere_json(pfad: Path, daten: Any) -> None:
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    tmp_pfad = pfad.with_suffix(pfad.suffix + ".tmp")
+    with tmp_pfad.open("w", encoding="utf-8") as f:
+        json.dump(daten, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_pfad, pfad)
+
+
 def hole_text_mit_cache(url: str, ziel_pfad: Path, max_alter_stunden: float) -> None:
     if not url or ist_cache_aktuell(ziel_pfad, max_alter_stunden):
         return
@@ -57,6 +80,27 @@ def hole_text_mit_cache(url: str, ziel_pfad: Path, max_alter_stunden: float) -> 
         os.replace(tmp_pfad, ziel_pfad)
     except Exception as exc:
         print(f"[WARN] Abruf für {ziel_pfad.name} fehlgeschlagen, nutze Cache: {exc}")
+
+
+def hole_json_mit_cache(url: str, ziel_pfad: Path, max_alter_stunden: float) -> None:
+    if not url or ist_cache_aktuell(ziel_pfad, max_alter_stunden):
+        return
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "hf-propagation-dashboard/1.0"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            roh = resp.read().decode("utf-8", errors="replace")
+        parsed = json.loads(roh)
+        ziel_pfad.parent.mkdir(parents=True, exist_ok=True)
+        tmp_pfad = ziel_pfad.with_suffix(ziel_pfad.suffix + ".tmp")
+        tmp_pfad.write_text(json.dumps(parsed, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp_pfad, ziel_pfad)
+    except Exception as exc:
+        print(f"[WARN] Abruf für {ziel_pfad.name} fehlgeschlagen, nutze Cache: {exc}")
+
 
 def hole_natural_earth_umrisse(cache_dir: Path) -> None:
     """Lädt ne_50m_admin_0_countries (.shp + .shx) nach cache/, falls noch nicht vorhanden."""
@@ -81,28 +125,6 @@ def hole_natural_earth_umrisse(cache_dir: Path) -> None:
                     ziel.write_bytes(zf.read(name))
     except Exception as exc:
         print(f"[WARN] Natural-Earth-Shapefile konnte nicht geladen werden (Fallback aktiv): {exc}")
-
-
-def ist_cache_aktuell(pfad: Path, max_alter_stunden: float) -> bool:
-    if not pfad.exists() or pfad.stat().st_size == 0:
-        return False
-    alter_sek = datetime.now(timezone.utc).timestamp() - pfad.stat().st_mtime
-    return alter_sek < max_alter_stunden * 3600
-
-
-def lade_json(pfad: Path, default: Any) -> Any:
-    if not pfad.exists() or pfad.stat().st_size == 0:
-        return default
-    with pfad.open("r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def speichere_json(pfad: Path, daten: Any) -> None:
-    pfad.parent.mkdir(parents=True, exist_ok=True)
-    tmp_pfad = pfad.with_suffix(pfad.suffix + ".tmp")
-    with tmp_pfad.open("w", encoding="utf-8") as f:
-        json.dump(daten, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_pfad, pfad)
 
 
 def hole_ionosonden_rohdaten() -> list[dict[str, Any]]:
@@ -169,24 +191,6 @@ def aktualisiere_ionosonden_verlauf(sonden_daten: list[dict[str, Any]], verlauf_
 
         df_verlauf[["time", "station", "muf", "fof2"]].to_csv(verlauf_pfad, index=False)
 
-def hole_json_mit_cache(url: str, ziel_pfad: Path, max_alter_stunden: float) -> None:
-    if not url or ist_cache_aktuell(ziel_pfad, max_alter_stunden):
-        return
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "hf-propagation-dashboard/1.0"},
-            method="GET",
-        )
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            roh = resp.read().decode("utf-8", errors="replace")
-        parsed = json.loads(roh)
-        ziel_pfad.parent.mkdir(parents=True, exist_ok=True)
-        tmp_pfad = ziel_pfad.with_suffix(ziel_pfad.suffix + ".tmp")
-        tmp_pfad.write_text(json.dumps(parsed, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp_pfad, ziel_pfad)
-    except Exception as exc:
-        print(f"[WARN] Abruf für {ziel_pfad.name} fehlgeschlagen, nutze Cache: {exc}")
 
 def hole_wspr_spots_mit_cache(ziel_pfad: Path, max_alter_stunden: float = 0.5) -> None:
     if not WSPR_API_URL or ist_cache_aktuell(ziel_pfad, max_alter_stunden):
@@ -228,7 +232,8 @@ def hole_wspr_spots_mit_cache(ziel_pfad: Path, max_alter_stunden: float = 0.5) -
             os.replace(tmp_pfad, ziel_pfad)
     except Exception as exc:
         print(f"[WARN] Abruf für {ziel_pfad.name} fehlgeschlagen, nutze Cache: {exc}")
-        
+
+
 def run_fetch() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     sonden_pfad = CACHE_DIR / "ionosonden.json"
@@ -253,6 +258,7 @@ def run_fetch() -> None:
     hole_json_mit_cache(DSCOVR_MAG_URL, CACHE_DIR / "dscovr_mag_7d.json", max_alter_stunden=0.5)
 
     hole_wspr_spots_mit_cache(CACHE_DIR / "wspr_spots.json", max_alter_stunden=0.5)
+
 
 if __name__ == "__main__":
     run_fetch()

@@ -17,6 +17,11 @@ def lade_json(pfad: Path, default: Any) -> Any:
         return json.load(f)
 
 
+def speichere_json(pfad: Path, daten: Any) -> None:
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    pfad.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+
+
 def bewerte_baender_tag_nacht(sfu: float, ap: float) -> list[dict[str, Any]]:
     if ap >= 30:
         b10_tag = ("Gestört / Zu", "#f8d7da", "#842029")
@@ -252,6 +257,64 @@ def verarbeite_ionosonden() -> dict[str, Any]:
         "verlauf": verlauf_rows,
     }
 
+
+def verarbeite_solar_daten() -> dict[str, Any]:
+    df_daily = lade_wettzell_daily(CACHE_DIR / "clt_f107_nf_final.txt")
+    df_gfz, df_kp = lade_gfz_daten(CACHE_DIR / "gfz_since_1932.txt")
+
+    f107_quelle_hinweis = "BKG Wettzell"
+    aktueller_sfu = 0.0
+    letztes_datum = datetime.now(timezone.utc)
+
+    if not df_daily.empty:
+        letztes_datum = df_daily["date"].max()
+        aktueller_sfu = float(df_daily.loc[df_daily["date"] == letztes_datum, "sfu"].mean())
+
+    if not df_gfz.empty and not df_daily.empty:
+        df_gfz_sfu_neu = df_gfz[
+            (df_gfz["sfu"] > 50) & (df_gfz["sfu"] < 600) & (df_gfz["date"] > letztes_datum)
+        ][["date", "sfu"]].copy()
+        if not df_gfz_sfu_neu.empty:
+            df_daily = pd.concat([df_daily, df_gfz_sfu_neu], ignore_index=True).sort_values("date").reset_index(drop=True)
+            letztes_datum = df_daily["date"].max()
+            aktueller_sfu = float(df_daily.loc[df_daily["date"] == letztes_datum, "sfu"].mean())
+            f107_quelle_hinweis = "GFZ / Penticton"
+
+    aktueller_sn = 0
+    aktueller_ap = 0
+    if not df_gfz.empty:
+        df_valid = df_gfz[(df_gfz["sn"] >= 0) & (df_gfz["ap"] >= 0)].sort_values("date")
+        if not df_valid.empty:
+            aktueller_sn = int(df_valid["sn"].tail(1).mean())
+            aktueller_ap = int(df_valid["ap"].tail(1).mean())
+
+    return {
+        "aktueller_sfu": round(aktueller_sfu, 2),
+        "letztes_datum": pd.Timestamp(letztes_datum).strftime("%Y-%m-%d"),
+        "f107_quelle_hinweis": f107_quelle_hinweis,
+        "aktueller_sn": aktueller_sn,
+        "aktueller_ap": aktueller_ap,
+        "baender": bewerte_baender_tag_nacht(aktueller_sfu, aktueller_ap),
+        "daily_sfu": [
+            {"date": r["date"].strftime("%Y-%m-%d"), "sfu": float(r["sfu"])}
+            for _, r in df_daily.iterrows()
+        ],
+        "gfz_daily": [
+            {
+                "date": r["date"].strftime("%Y-%m-%d"),
+                "ap": float(r["ap"]),
+                "sn": float(r["sn"]),
+                "sfu": float(r["sfu"]),
+            }
+            for _, r in df_gfz.iterrows()
+        ],
+        "kp_3h": [
+            {"time": r["time"].strftime("%Y-%m-%d %H:%M"), "kp": float(r["kp"])}
+            for _, r in df_kp.iterrows()
+        ],
+    }
+
+
 def verarbeite_swpc_daten() -> dict[str, Any]:
     xray_raw = lade_json(CACHE_DIR / "goes_xrays_7d.json", default=[])
     plasma_raw = lade_json(CACHE_DIR / "dscovr_plasma_7d.json", default=[])
@@ -418,7 +481,185 @@ def verarbeite_swpc_daten() -> dict[str, Any]:
 
     return {"xray": xray_rows, "solar_wind": wind_merged}
 
-def verarbeite_wspr_daten() -> dict[str, Any]:
+def berechne_bz_kp_untere_baender(
+    df_spots: pd.DataFrame,
+    swpc_payload: dict[str, Any],
+    solar_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Verknüpft WSPR-Spots auf 40m/80m/160m zeitlich mit Bz (SWPC) und Kp (GFZ)."""
+    untere_baender = ["40m", "80m", "160m"]
+    leer_ergebnis: dict[str, Any] = {
+        "baender": untere_baender,
+        "ueberlappende_spots": 0,
+        "korrelation_bz_snr": None,
+        "korrelation_kp_snr": None,
+        "nach_bz": [],
+        "nach_kp": [],
+        "zeitreihe": [],
+    }
+
+    if df_spots.empty or "t_dt" not in df_spots.columns:
+        return leer_ergebnis
+
+    df_low = df_spots[
+        df_spots["band_label"].isin(untere_baender) & df_spots["t_dt"].notna()
+    ].copy()
+    if df_low.empty:
+        return leer_ergebnis
+
+    df_low = df_low.sort_values("t_dt").reset_index(drop=True)
+
+    # 1. Sonnenwind / Bz aufbereiten (UTC)
+    wind_rows = swpc_payload.get("solar_wind", []) if isinstance(swpc_payload, dict) else []
+    df_w = pd.DataFrame(wind_rows)
+    if not df_w.empty and {"time", "bz"}.issubset(df_w.columns):
+        df_w["t_w"] = pd.to_datetime(df_w["time"], errors="coerce", utc=True)
+        df_w["bz"] = pd.to_numeric(df_w["bz"], errors="coerce")
+        df_w["speed"] = pd.to_numeric(df_w.get("speed"), errors="coerce")
+        df_w = df_w.dropna(subset=["t_w", "bz"]).sort_values("t_w").reset_index(drop=True)
+    else:
+        df_w = pd.DataFrame(columns=["t_w", "bz", "speed"])
+
+    # 2. 3h-Kp aufbereiten (UTC, da GFZ Kp-Intervalle in UTC führt)
+    kp_rows = solar_payload.get("kp_3h", []) if isinstance(solar_payload, dict) else []
+    df_k = pd.DataFrame(kp_rows)
+    if not df_k.empty and {"time", "kp"}.issubset(df_k.columns):
+        df_k["t_k"] = pd.to_datetime(df_k["time"], errors="coerce", utc=True)
+        df_k["kp"] = pd.to_numeric(df_k["kp"], errors="coerce")
+        df_k = df_k.dropna(subset=["t_k", "kp"]).sort_values("t_k").reset_index(drop=True)
+    else:
+        df_k = pd.DataFrame(columns=["t_k", "kp"])
+
+    df_joined = df_low.copy()
+    if not df_w.empty:
+        df_joined = pd.merge_asof(
+            df_joined,
+            df_w[["t_w", "bz", "speed"]],
+            left_on="t_dt",
+            right_on="t_w",
+            direction="nearest",
+            tolerance=pd.Timedelta(minutes=30),
+        )
+    else:
+        df_joined["bz"] = np.nan
+        df_joined["speed"] = np.nan
+
+    if not df_k.empty:
+        df_joined = pd.merge_asof(
+            df_joined,
+            df_k[["t_k", "kp"]],
+            left_on="t_dt",
+            right_on="t_k",
+            direction="backward",
+            tolerance=pd.Timedelta(hours=3),
+        )
+    else:
+        df_joined["kp"] = np.nan
+
+    valid_any = df_joined[df_joined["bz"].notna() | df_joined["kp"].notna()]
+    if valid_any.empty:
+        return leer_ergebnis
+
+    # Korrelationen berechnen, wenn genug Datenpunkte mit Variation vorliegen
+    corr_bz_snr: float | None = None
+    sub_bz = df_joined.dropna(subset=["bz", "snr"])
+    if len(sub_bz) >= 10 and sub_bz["bz"].nunique() > 1 and sub_bz["snr"].nunique() > 1:
+        val = float(sub_bz["bz"].corr(sub_bz["snr"]))
+        if np.isfinite(val):
+            corr_bz_snr = round(val, 3)
+
+    corr_kp_snr: float | None = None
+    sub_kp = df_joined.dropna(subset=["kp", "snr"])
+    if len(sub_kp) >= 10 and sub_kp["kp"].nunique() > 1 and sub_kp["snr"].nunique() > 1:
+        val = float(sub_kp["kp"].corr(sub_kp["snr"]))
+        if np.isfinite(val):
+            corr_kp_snr = round(val, 3)
+
+    # Bz-Zustände klassifizieren
+    def _bz_klasse(bz_val: Any) -> str | None:
+        if pd.isna(bz_val):
+            return None
+        v = float(bz_val)
+        if v <= -5.0:
+            return "Süd stark (Bz ≤ -5 nT)"
+        if v < 0.0:
+            return "Süd leicht (-5 < Bz < 0 nT)"
+        return "Nord / Ruhig (Bz ≥ 0 nT)"
+
+    # Kp-Zustände klassifizieren
+    def _kp_klasse(kp_val: Any) -> str | None:
+        if pd.isna(kp_val):
+            return None
+        v = float(kp_val)
+        if v < 3.0:
+            return "Ruhig (Kp < 3)"
+        if v < 4.5:
+            return "Unruhig (Kp 3–4)"
+        return "Sturm / Aktiv (Kp ≥ 4,5)"
+
+    df_joined["bz_regime"] = df_joined["bz"].map(_bz_klasse)
+    df_joined["kp_regime"] = df_joined["kp"].map(_kp_klasse)
+
+    def _aggregiere_regime(spalte: str, reihenfolge: list[str]) -> list[dict[str, Any]]:
+        ausgabe: list[dict[str, Any]] = []
+        sub = df_joined.dropna(subset=[spalte])
+        for reg in reihenfolge:
+            grp_reg = sub[sub[spalte] == reg]
+            band_werte: dict[str, Any] = {}
+            for b_lbl in untere_baender:
+                g_b = grp_reg[grp_reg["band_label"] == b_lbl]
+                band_werte[b_lbl] = {
+                    "spots": int(len(g_b)),
+                    "snr_median": round(float(g_b["snr"].median()), 1) if not g_b.empty else None,
+                    "dist_max_km": int(round(float(g_b["distance"].max()))) if not g_b.empty else None,
+                }
+            ausgabe.append({
+                "regime": reg,
+                "spots_gesamt": int(len(grp_reg)),
+                "snr_median": round(float(grp_reg["snr"].median()), 1) if not grp_reg.empty else None,
+                "baender": band_werte,
+            })
+        return ausgabe
+
+    nach_bz = _aggregiere_regime(
+        "bz_regime",
+        ["Nord / Ruhig (Bz ≥ 0 nT)", "Süd leicht (-5 < Bz < 0 nT)", "Süd stark (Bz ≤ -5 nT)"],
+    )
+    nach_kp = _aggregiere_regime(
+        "kp_regime",
+        ["Ruhig (Kp < 3)", "Unruhig (Kp 3–4)", "Sturm / Aktiv (Kp ≥ 4,5)"],
+    )
+
+    # Stündliche Zeitreihe für den Verlauf auf unteren Bändern
+    df_ts = df_joined.dropna(subset=["t_dt"]).copy()
+    df_ts["stunde_utc"] = df_ts["t_dt"].dt.floor("1h")
+    zeitreihe: list[dict[str, Any]] = []
+    for st_dt, grp in df_ts.groupby("stunde_utc"):
+        zeitreihe.append({
+            "time": st_dt.isoformat(),
+            "bz_mean": round(float(grp["bz"].mean()), 2) if grp["bz"].notna().any() else None,
+            "kp_mean": round(float(grp["kp"].mean()), 2) if grp["kp"].notna().any() else None,
+            "snr_median_low": round(float(grp["snr"].median()), 1) if grp["snr"].notna().any() else None,
+            "spots_40m": int((grp["band_label"] == "40m").sum()),
+            "spots_80m": int((grp["band_label"] == "80m").sum()),
+            "spots_160m": int((grp["band_label"] == "160m").sum()),
+        })
+
+    return {
+        "baender": untere_baender,
+        "ueberlappende_spots": int(len(valid_any)),
+        "korrelation_bz_snr": corr_bz_snr,
+        "korrelation_kp_snr": corr_kp_snr,
+        "nach_bz": nach_bz,
+        "nach_kp": nach_kp,
+        "zeitreihe": zeitreihe[-168:],
+    }
+
+
+def verarbeite_wspr_daten(
+    swpc_payload: dict[str, Any] | None = None,
+    solar_payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     raw = lade_json(CACHE_DIR / "wspr_spots.json", default=[])
     if not isinstance(raw, list) or not raw:
         return {"spots": [], "band_counts": {}, "count_160m": 0, "count_es": 0}
@@ -447,13 +688,12 @@ def verarbeite_wspr_daten() -> dict[str, Any]:
         return {"spots": [], "band_counts": {}, "count_160m": 0, "count_es": 0}
 
     band_map = {
-    1: "160m", 2: "80m", 3: "80m", 5: "60m", 7: "40m",
-    10: "30m", 14: "20m", 18: "17m", 21: "15m", 24: "12m", 28: "10m",
+        1: "160m", 2: "80m", 3: "80m", 5: "60m", 7: "40m",
+        10: "30m", 14: "20m", 18: "17m", 21: "15m", 24: "12m", 28: "10m",
     }
     df["band_label"] = df["band"].map(band_map).fillna(df["band"].astype(str))
     df["az_norm"] = np.mod(df["azimuth"].fillna(0.0), 360.0)
 
-    # Heuristik für mögliche Sporadic-E-Spots: 10m/15m mit Distanz ~400-2400 km und gutem SNR
     es_mask = (
         df["band_label"].isin(["10m", "15m"])
         & df["distance"].between(400, 2400)
@@ -461,9 +701,7 @@ def verarbeite_wspr_daten() -> dict[str, Any]:
     )
     df["is_es"] = es_mask
 
-    band_counts = {
-        str(k): int(v) for k, v in df["band_label"].value_counts().items()
-    }
+    band_counts = {str(k): int(v) for k, v in df["band_label"].value_counts().items()}
     count_160m = int((df["band_label"] == "160m").sum())
     count_es = int(es_mask.sum())
 
@@ -484,90 +722,45 @@ def verarbeite_wspr_daten() -> dict[str, Any]:
             "is_es": bool(r["is_es"]),
         })
 
+    bz_kp_3j = berechne_bz_kp_untere_baender(
+        df_spots=df,
+        swpc_payload=swpc_payload or {},
+        solar_payload=solar_payload or {},
+    )
+
     return {
         "spots": spots_out,
         "band_counts": band_counts,
         "count_160m": count_160m,
         "count_es": count_es,
+        "bz_kp_3j": bz_kp_3j,
     }
 
 def run_process() -> dict[str, Any]:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     iono_payload = verarbeite_ionosonden()
-    (PROCESSED_DIR / "ionosonden.json").write_text(
-        json.dumps(iono_payload, ensure_ascii=False), encoding="utf-8"
+    speichere_json(PROCESSED_DIR / "ionosonden.json", iono_payload)
+
+    solar_payload = verarbeite_solar_daten()
+    speichere_json(PROCESSED_DIR / "solar_weather.json", solar_payload)
+
+    swpc_payload = verarbeite_swpc_daten()
+    speichere_json(PROCESSED_DIR / "swpc.json", swpc_payload)
+
+    wspr_payload = verarbeite_wspr_daten(
+        swpc_payload=swpc_payload,
+        solar_payload=solar_payload,
     )
+    speichere_json(PROCESSED_DIR / "wspr.json", wspr_payload)
 
-    df_daily = lade_wettzell_daily(CACHE_DIR / "clt_f107_nf_final.txt")
-    df_gfz, df_kp = lade_gfz_daten(CACHE_DIR / "gfz_since_1932.txt")
-
-    f107_quelle_hinweis = "BKG Wettzell"
-    aktueller_sfu = 0.0
-    letztes_datum = datetime.now(timezone.utc)
-
-    if not df_daily.empty:
-        letztes_datum = df_daily["date"].max()
-        aktueller_sfu = float(df_daily.loc[df_daily["date"] == letztes_datum, "sfu"].mean())
-
-    if not df_gfz.empty and not df_daily.empty:
-        df_gfz_sfu_neu = df_gfz[
-            (df_gfz["sfu"] > 50) & (df_gfz["sfu"] < 600) & (df_gfz["date"] > letztes_datum)
-        ][["date", "sfu"]].copy()
-        if not df_gfz_sfu_neu.empty:
-            df_daily = pd.concat([df_daily, df_gfz_sfu_neu], ignore_index=True).sort_values("date").reset_index(drop=True)
-            letztes_datum = df_daily["date"].max()
-            aktueller_sfu = float(df_daily.loc[df_daily["date"] == letztes_datum, "sfu"].mean())
-            f107_quelle_hinweis = "GFZ / Penticton"
-
-    aktueller_sn = 0
-    aktueller_ap = 0
-    if not df_gfz.empty:
-        df_valid = df_gfz[(df_gfz["sn"] >= 0) & (df_gfz["ap"] >= 0)].sort_values("date")
-        if not df_valid.empty:
-            aktueller_sn = int(df_valid["sn"].tail(1).mean())
-            aktueller_ap = int(df_valid["ap"].tail(1).mean())
-
-    solar_payload = {
-        "aktueller_sfu": round(aktueller_sfu, 2),
-        "letztes_datum": pd.Timestamp(letztes_datum).strftime("%Y-%m-%d"),
-        "f107_quelle_hinweis": f107_quelle_hinweis,
-        "aktueller_sn": aktueller_sn,
-        "aktueller_ap": aktueller_ap,
-        "baender": bewerte_baender_tag_nacht(aktueller_sfu, aktueller_ap),
-        "daily_sfu": [
-            {"date": r["date"].strftime("%Y-%m-%d"), "sfu": float(r["sfu"])}
-            for _, r in df_daily.iterrows()
-        ],
-        "gfz_daily": [
-            {
-                "date": r["date"].strftime("%Y-%m-%d"),
-                "ap": float(r["ap"]),
-                "sn": float(r["sn"]),
-                "sfu": float(r["sfu"]),
-            }
-            for _, r in df_gfz.iterrows()
-        ],
-        "kp_3h": [
-            {"time": r["time"].strftime("%Y-%m-%d %H:%M"), "kp": float(r["kp"])}
-            for _, r in df_kp.iterrows()
-        ],
+    return {
+        "ionosonden": iono_payload,
+        "solar_weather": solar_payload,
+        "swpc": swpc_payload,
+        "wspr": wspr_payload,
     }
 
-    (PROCESSED_DIR / "solar_weather.json").write_text(
-        json.dumps(solar_payload, ensure_ascii=False), encoding="utf-8"
-    )
-    return {"ionosonden": iono_payload, "solar_weather": solar_payload}
-
-swpc_payload = verarbeite_swpc_daten()
-(PROCESSED_DIR / "swpc.json").write_text(
-    json.dumps(swpc_payload, ensure_ascii=False), encoding="utf-8"
-)
-
-wspr_payload = verarbeite_wspr_daten()
-(PROCESSED_DIR / "wspr.json").write_text(
-    json.dumps(wspr_payload, ensure_ascii=False), encoding="utf-8"
-)
 
 if __name__ == "__main__":
     run_process()
