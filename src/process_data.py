@@ -507,7 +507,12 @@ def berechne_bz_kp_untere_baender(
     if df_low.empty:
         return leer_ergebnis
 
-    df_low = df_low.sort_values("t_dt").reset_index(drop=True)
+    df_low["t_dt"] = pd.to_datetime(df_low["t_dt"], errors="coerce", utc=True)
+    df_low["snr"] = pd.to_numeric(df_low.get("snr"), errors="coerce")
+    df_low["distance"] = pd.to_numeric(df_low.get("distance"), errors="coerce")
+    df_low = df_low.dropna(subset=["t_dt"]).sort_values("t_dt").reset_index(drop=True)
+    if df_low.empty:
+        return leer_ergebnis
 
     # 1. Sonnenwind / Bz aufbereiten (UTC)
     wind_rows = swpc_payload.get("solar_wind", []) if isinstance(swpc_payload, dict) else []
@@ -520,7 +525,7 @@ def berechne_bz_kp_untere_baender(
     else:
         df_w = pd.DataFrame(columns=["t_w", "bz", "speed"])
 
-    # 2. 3h-Kp aufbereiten (UTC, da GFZ Kp-Intervalle in UTC führt)
+    # 2. 3h-Kp aufbereiten (UTC)
     kp_rows = solar_payload.get("kp_3h", []) if isinstance(solar_payload, dict) else []
     df_k = pd.DataFrame(kp_rows)
     if not df_k.empty and {"time", "kp"}.issubset(df_k.columns):
@@ -560,7 +565,6 @@ def berechne_bz_kp_untere_baender(
     if valid_any.empty:
         return leer_ergebnis
 
-    # Korrelationen berechnen, wenn genug Datenpunkte mit Variation vorliegen
     corr_bz_snr: float | None = None
     sub_bz = df_joined.dropna(subset=["bz", "snr"])
     if len(sub_bz) >= 10 and sub_bz["bz"].nunique() > 1 and sub_bz["snr"].nunique() > 1:
@@ -575,7 +579,6 @@ def berechne_bz_kp_untere_baender(
         if np.isfinite(val):
             corr_kp_snr = round(val, 3)
 
-    # Bz-Zustände klassifizieren
     def _bz_klasse(bz_val: Any) -> str | None:
         if pd.isna(bz_val):
             return None
@@ -586,7 +589,6 @@ def berechne_bz_kp_untere_baender(
             return "Süd leicht (-5 < Bz < 0 nT)"
         return "Nord / Ruhig (Bz ≥ 0 nT)"
 
-    # Kp-Zustände klassifizieren
     def _kp_klasse(kp_val: Any) -> str | None:
         if pd.isna(kp_val):
             return None
@@ -608,15 +610,18 @@ def berechne_bz_kp_untere_baender(
             band_werte: dict[str, Any] = {}
             for b_lbl in untere_baender:
                 g_b = grp_reg[grp_reg["band_label"] == b_lbl]
+                snr_med = g_b["snr"].median() if not g_b.empty and g_b["snr"].notna().any() else np.nan
+                dist_max = g_b["distance"].max() if not g_b.empty and g_b["distance"].notna().any() else np.nan
                 band_werte[b_lbl] = {
                     "spots": int(len(g_b)),
-                    "snr_median": round(float(g_b["snr"].median()), 1) if not g_b.empty else None,
-                    "dist_max_km": int(round(float(g_b["distance"].max()))) if not g_b.empty else None,
+                    "snr_median": round(float(snr_med), 1) if pd.notna(snr_med) else None,
+                    "dist_max_km": int(round(float(dist_max))) if pd.notna(dist_max) else None,
                 }
+            reg_snr_med = grp_reg["snr"].median() if not grp_reg.empty and grp_reg["snr"].notna().any() else np.nan
             ausgabe.append({
                 "regime": reg,
                 "spots_gesamt": int(len(grp_reg)),
-                "snr_median": round(float(grp_reg["snr"].median()), 1) if not grp_reg.empty else None,
+                "snr_median": round(float(reg_snr_med), 1) if pd.notna(reg_snr_med) else None,
                 "baender": band_werte,
             })
         return ausgabe
@@ -630,7 +635,6 @@ def berechne_bz_kp_untere_baender(
         ["Ruhig (Kp < 3)", "Unruhig (Kp 3–4)", "Sturm / Aktiv (Kp ≥ 4,5)"],
     )
 
-    # Stündliche Zeitreihe für den Verlauf auf unteren Bändern
     df_ts = df_joined.dropna(subset=["t_dt"]).copy()
     df_ts["stunde_utc"] = df_ts["t_dt"].dt.floor("1h")
     zeitreihe: list[dict[str, Any]] = []
