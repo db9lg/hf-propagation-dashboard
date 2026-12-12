@@ -2030,6 +2030,10 @@ def render_wspr_block(docs_dir: Path = DOCS_DIR) -> str:
         + '<img src="wspr_160m_es.png" alt="WSPR 160m und Sporadic-E"></div>'
     )
 
+    bz_kp_3j_html = _render_bz_kp_untere_baender_html(data, docs_dir)
+    if bz_kp_3j_html:
+        parts.append(bz_kp_3j_html)
+    
     # 4. Interaktiver Skip-Rechner (F2-Schicht Näherung: d_skip ≈ 2 * R_E * arccos( (R_E * cos(el)) / (R_E + h) ))
     skip_rechner_html = """
     <div id="skip-rechner" class="card">
@@ -2076,10 +2080,6 @@ def render_wspr_block(docs_dir: Path = DOCS_DIR) -> str:
     </div>
     """
     parts.append(skip_rechner_html)
-
-    bz_kp_3j_html = _render_bz_kp_untere_baender_html(data, docs_dir)
-    if bz_kp_3j_html:
-        parts.append(bz_kp_3j_html)
 
     return "".join(parts)
 
