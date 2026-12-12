@@ -26,7 +26,7 @@ footer{font-size:.85rem;color:#666;text-align:center;margin-top:2rem}</style></h
 <h1>HF-Ausbreitung, Ionosphäre &amp; Weltraumwetter</h1>
 <p class="subtitle">Live-Ionosonden, Sprungdistanz, WSPR-Ausbreitung ab DL, Solar Flux (F10.7) &amp; Sonnenwind</p>
 <div class="status-bar">
-<div class="status-item"><strong>Letzte Aktualisierung:</strong> 12.12.2026 um 13:20 Uhr (CET)</div>
+<div class="status-item"><strong>Letzte Aktualisierung:</strong> 12.12.2026 um 13:31 Uhr (CET)</div>
 <div class="status-item"><strong>Aktueller F10.7 (05.12. – GFZ / Penticton):</strong> 132.7 sfu</div><div class="status-item"><strong>Sonnenflecken (SN):</strong> 87</div><div class="status-item"><strong>Ap-Index:</strong> 8</div>
 <div class="status-item"><strong>Röntgenfluss (GOES):</strong> A6.2 (7d-Max: <strong>C1.1</strong> am 02.12. 15:08 UTC)</div><div class="status-item"><strong>Sonnenwind (L1):</strong> 385 km/s | <strong>Bz:</strong> <span style="color:#1e8449;font-weight:600;">+2.2 nT (Ruhig)</span></div>
 </div>
@@ -38,6 +38,7 @@ footer{font-size:.85rem;color:#666;text-align:center;margin-top:2rem}</style></h
 <a href="#f107-30d">1. F10.7 (30d)</a>
 <a href="#weltraum-30d">2. SN &amp; Ap (30d)</a>
 <a href="#kp-30d">3. Kp-Index (30d)</a>
+<a href="#bz-kp-untere-baender">3j. Bz/Kp &amp; Untere Bänder</a>
 <a href="#goes-xray">4. GOES Flares (7d)</a>
 <a href="#sonnenwind-7d">5. Sonnenwind &amp; Bz (7d)</a>
 <a href="#gesamt-2024">6. F10.7 ab 2024</a>
@@ -100,6 +101,6 @@ footer{font-size:.85rem;color:#666;text-align:center;margin-top:2rem}</style></h
         berechneSkip();
       </script>
     </div>
-    
+    <div id="bz-kp-untere-baender" class="card"><div class="card-head"><h2>3j. Korrelation Bz / Kp mit unteren Bändern (40m, 80m, 160m)</h2><a href="#top">&uarr; Nach oben</a></div><details class="diagramm-info"><summary>Beschreibung, Datenherkunft &amp; Berechnung; Erklärung</summary><div class="diagramm-info-inhalt"><p><strong>Was man sieht:</strong> Gegenüberstellung der WSPR-Spot-Häufigkeit und des Median-SNR auf 40m, 80m und 160m in Abhängigkeit von der Nord-Süd-Komponente Bz des Sonnenwindes sowie dem 3h-Kp-Index.</p><p><strong>Datenherkunft:</strong> Verknüpfung aus <code>processed/wspr.json</code>, <code>processed/swpc.json</code> (DSCOVR Bz) und <code>processed/solar_weather.json</code> (GFZ Kp).</p><p><strong>Berechnung:</strong> Zeitliche Zuordnung der Spots auf 40m/80m/160m zu nahegelegenen Bz-Messwerten (±30 Min.) und dem jeweils gültigen 3h-Kp-Intervall; Korrelation (r) zwischen Bz/Kp und SNR nur bei ausreichender Stichprobe und Streuung.</p><p><strong>Erklärungen:</strong> Südliches Bz (&lt; 0 nT, besonders &le; -5 nT) und steigendes Kp gehen auf den unteren Bändern häufig mit erhöhter Absorption, Unruhe oder veränderten Reichweiten einher.</p></div></details><p style="margin:0 0 0.7rem 0;font-size:0.88rem;color:#444;"><strong>Korrelation (r) mit SNR:</strong> Bz vs. SNR: <code>+0.005</code> &bull; Kp vs. SNR: <code>zu wenig Varianz/Spots</code></p><img src="bz_kp_untere_baender.png" alt="Korrelation Bz und Kp mit unteren Bändern"><div style="margin-top:0.85rem;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;"><thead><tr style="background:#eef4fa;color:#1f4e78;border-bottom:2px solid #cdddec;"><th style="padding:0.4rem 0.5rem;">Bz-Zustand</th><th style="padding:0.4rem 0.5rem;text-align:right;">40m (Spots / SNR)</th><th style="padding:0.4rem 0.5rem;text-align:right;">80m (Spots / SNR)</th><th style="padding:0.4rem 0.5rem;text-align:right;">160m (Spots / SNR)</th></tr></thead><tbody><tr style="border-bottom:1px solid #eef2f6;"><td style="padding:0.35rem 0.5rem;font-weight:600;">Nord / Ruhig (Bz ≥ 0 nT)</td><td style="padding:0.35rem 0.5rem;text-align:right;">796 (-19.0 dB)</td><td style="padding:0.35rem 0.5rem;text-align:right;">798 (-20.0 dB)</td><td style="padding:0.35rem 0.5rem;text-align:right;">798 (-20.0 dB)</td></tr><tr style="border-bottom:1px solid #eef2f6;"><td style="padding:0.35rem 0.5rem;font-weight:600;">Süd leicht (-5 < Bz < 0 nT)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td></tr><tr style="border-bottom:1px solid #eef2f6;"><td style="padding:0.35rem 0.5rem;font-weight:600;">Süd stark (Bz ≤ -5 nT)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td><td style="padding:0.35rem 0.5rem;text-align:right;">0 (–)</td></tr></tbody></table></div></div>
 <footer>Quellen: BKG Geodätisches Observatorium Wettzell (WESIS F10.7), GFZ Potsdam, DRAO Ottawa/Penticton &amp; SILSO, Ionosonden via KC2G (Juliusruh JR055 / IAP Kühlungsborn, Dourbes DB049 u. a.; GIRO / INGV / WWROF) sowie Natural Earth / schematische Kartenumrisse &bull; Zyklusvergleich nach K9LA</footer>
 </body></html>
