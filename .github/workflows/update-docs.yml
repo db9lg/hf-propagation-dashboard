@@ -19,6 +19,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Abhängigkeiten installieren
         run: |
@@ -36,15 +37,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # docs/ trotz .gitignore vormerken
           git add -f docs/
 
-          # Prüfen, ob im Staging-Bereich tatsächlich Änderungen liegen
           if git diff --cached --quiet; then
             echo "Keine Änderungen in docs/ – kein Commit und kein Push nötig."
             exit 0
           fi
 
           git commit -m "Update dashboard docs"
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push origin main
