@@ -1,238 +1,193 @@
+import argparse
 import json
 import os
 import time
 import urllib.request
-from pathlib import Path
 from urllib.parse import quote
+from datetime import datetime, timezone
 
-CACHE_DIR = Path("cache")
-OUTPUT_DIR = Path("output")
+USER_AGENT = "db9lg-csv-diagramm-bot/1.1"
 
-# Quell-URLs (bei Bedarf an deine genaue Quelle/Spiegelserver anpassen)
-SOURCES = {
-    "wettzell_f107": os.environ.get(
-        "WETTZELL_F107_URL",
-        "https://www.bkg.bund.de/SharedDocs/WESIS/DE/F107/clt_f107_nf_final.txt",
-    ),
-    "gfz_kp_ap_sn": os.environ.get(
-        "GFZ_URL",
-        "https://kp.gfz-potsdam.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt",
-    ),
-    "noaa_xrays_7d": os.environ.get(
-        "NOAA_XRAYS_7D_URL",
-        "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json",
-    ),
-    "noaa_sw_plasma": os.environ.get(
-        "NOAA_SW_PLASMA_URL",
-        "https://services.swpc.noaa.gov/products/solar-wind/plasma-7-day.json",
-    ),
-    "noaa_sw_mag": os.environ.get(
-        "NOAA_SW_MAG_URL",
-        "https://services.swpc.noaa.gov/products/solar-wind/mag-7-day.json",
-    ),
-    "ionosonden_json": os.environ.get(
-        "IONOSONDEN_URL",
-        "https://prop.kc2g.com/api/stations.json",
-    ),
-}
+SQL_WSPR_1H_DL = """
+SELECT
+    time,
+    band,
+    tx_sign,
+    rx_sign,
+    rx_lat,
+    rx_lon,
+    distance,
+    azimuth,
+    snr
+FROM wspr.rx
+WHERE time >= now() - INTERVAL 1 HOUR
+  AND substring(tx_sign, 1, 2) IN (
+      'DA','DB','DC','DD','DE','DF','DG','DH','DJ',
+      'DK','DL','DM','DN','DO','DP','DQ','DR'
+  )
+  AND tx_lat BETWEEN 47.2 AND 55.1
+  AND tx_lon BETWEEN 5.8 AND 15.1
+  AND distance BETWEEN 50 AND 20000
+  AND azimuth BETWEEN 0 AND 360
+ORDER BY time DESC
+LIMIT 8000
+FORMAT JSONEachRow
+""".strip()
 
-WSPR_LIVE_ENDPOINT = "https://db1.wspr.live/"
-DL_PREFIXES = (
-    "DA", "DB", "DC", "DD", "DE", "DF", "DG", "DH", "DJ",
-    "DK", "DL", "DM", "DN", "DO", "DP", "DQ", "DR",
-)
+SQL_WSPR_160M_24H_DL = """
+SELECT
+    time,
+    band,
+    tx_sign,
+    rx_sign,
+    distance,
+    azimuth,
+    snr
+FROM wspr.rx
+WHERE time >= now() - INTERVAL 24 HOUR
+  AND band = 1
+  AND substring(tx_sign, 1, 2) IN (
+      'DA','DB','DC','DD','DE','DF','DG','DH','DJ',
+      'DK','DL','DM','DN','DO','DP','DQ','DR'
+  )
+  AND tx_lat BETWEEN 47.2 AND 55.1
+  AND tx_lon BETWEEN 5.8 AND 15.1
+  AND distance BETWEEN 50 AND 20000
+  AND azimuth BETWEEN 0 AND 360
+ORDER BY time DESC
+LIMIT 5000
+FORMAT JSONEachRow
+""".strip()
+
+SQL_WSPR_ES_1H = """
+SELECT
+    time,
+    band,
+    tx_sign,
+    rx_sign,
+    distance,
+    azimuth,
+    snr
+FROM wspr.rx
+WHERE time >= now() - INTERVAL 1 HOUR
+  AND band IN (28, 50)
+  AND distance BETWEEN 600 AND 2300
+  AND azimuth BETWEEN 0 AND 360
+  AND (
+      (tx_lat BETWEEN 47.2 AND 55.1 AND tx_lon BETWEEN 5.8 AND 15.1)
+      OR
+      (rx_lat BETWEEN 47.2 AND 55.1 AND rx_lon BETWEEN 5.8 AND 15.1)
+  )
+ORDER BY time DESC
+LIMIT 3000
+FORMAT JSONEachRow
+""".strip()
+
+SQL_WSPR_LOWBANDS_24H_DL = """
+SELECT
+    time,
+    band,
+    distance
+FROM wspr.rx
+WHERE time >= now() - INTERVAL 24 HOUR
+  AND band IN (1, 3, 7)
+  AND substring(tx_sign, 1, 2) IN (
+      'DA','DB','DC','DD','DE','DF','DG','DH','DJ',
+      'DK','DL','DM','DN','DO','DP','DQ','DR'
+  )
+  AND tx_lat BETWEEN 47.2 AND 55.1
+  AND tx_lon BETWEEN 5.8 AND 15.1
+  AND distance BETWEEN 50 AND 15000
+ORDER BY time DESC
+LIMIT 15000
+FORMAT JSONEachRow
+""".strip()
 
 
-def _download_file(url: str, target_path: Path, max_age_seconds: int = 600, timeout: int = 25) -> bool:
-    """Lädt eine Datei nach cache/ herunter, wenn sie fehlt oder älter als max_age_seconds ist."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-
-    legacy_root_file = Path(target_path.name)
-    if not target_path.exists() and legacy_root_file.exists() and legacy_root_file.stat().st_size > 10:
-        target_path.write_bytes(legacy_root_file.read_bytes())
-
-    if target_path.exists() and target_path.stat().st_size > 10:
-        age = time.time() - target_path.stat().st_mtime
-        if age < max_age_seconds:
-            print(f"[cache] {target_path.name} aktuell ({int(age)}s alt) – überspringe Download.")
-            return True
-
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "db9lg-hf-propagation-dashboard/2.0",
-            "Accept": "*/*",
-        },
-        method="GET",
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            payload = resp.read()
-        if not payload or len(payload.strip()) == 0:
-            raise ValueError("Leere Antwort vom Server")
-        target_path.write_bytes(payload)
-        print(f"[ok] {target_path.name} ({len(payload)} Bytes) in {target_path.parent}/ gespeichert.")
-        return True
-    except Exception as exc:
-        if target_path.exists() and target_path.stat().st_size > 10:
-            print(f"[fallback] {target_path.name} Download fehlgeschlagen ({exc}) – nutze vorhandenen Cache.")
-            return True
-        print(f"[warn] {target_path.name} konnte nicht geladen werden: {exc}")
+def _cache_ist_aktuell(pfad: str, max_alter_sek: int) -> bool:
+    if not os.path.exists(pfad) or os.path.getsize(pfad) <= 10:
         return False
+    return (time.time() - os.path.getmtime(pfad)) < max_alter_sek
 
 
-def _query_wspr_to_cache(sql: str, target_path: Path, max_age_seconds: int = 600, timeout: int = 25) -> bool:
-    """Führt eine ClickHouse-GET-Abfrage gegen db1.wspr.live aus und speichert das Ergebnis in cache/."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
+def _atomar_schreiben(pfad: str, inhalt: str) -> None:
+    tmp_pfad = f"{pfad}.tmp"
+    with open(tmp_pfad, "w", encoding="utf-8") as f:
+        f.write(inhalt)
+    os.replace(tmp_pfad, pfad)
 
-    legacy_root_file = Path(target_path.name)
-    if not target_path.exists() and legacy_root_file.exists() and legacy_root_file.stat().st_size > 10:
-        target_path.write_bytes(legacy_root_file.read_bytes())
 
-    if target_path.exists() and target_path.stat().st_size > 10:
-        age = time.time() - target_path.stat().st_mtime
-        if age < max_age_seconds:
-            print(f"[cache] {target_path.name} aktuell ({int(age)}s alt) – überspringe WSPR-Abfrage.")
-            return True
+def lade_wspr_sql(sql: str, ziel_pfad: str, max_alter_sek: int = 600, force: bool = False, retries: int = 2, timeout: int = 25) -> bool:
+    if not force and _cache_ist_aktuell(ziel_pfad, max_alter_sek):
+        print(f"[CACHE] {ziel_pfad} ist aktuell (< {max_alter_sek}s) – übersprungen.")
+        return True
 
-    url = f"{WSPR_LIVE_ENDPOINT}?query={quote(' '.join(sql.split()))}"
+    url = f"https://db1.wspr.live/?query={quote(sql)}"
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "db9lg-hf-propagation-dashboard/2.0",
+            "User-Agent": USER_AGENT,
             "Accept": "application/json, text/plain, */*",
         },
         method="GET",
     )
 
+    for versuch in range(1, retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                roh = resp.read().decode("utf-8")
+            if roh.strip():
+                _atomar_schreiben(ziel_pfad, roh)
+                zeilen = sum(1 for line in roh.splitlines() if line.strip())
+                print(f"[OK] {ziel_pfad} aktualisiert ({zeilen} Datensätze).")
+                return True
+            else:
+                print(f"[LEER] Keine Daten von db1.wspr.live für {ziel_pfad} erhalten.")
+                return False
+        except Exception as exc:
+            print(f"[WARN] Versuch {versuch}/{retries} für {ziel_pfad} fehlgeschlagen: {exc}")
+            if versuch < retries:
+                time.sleep(2.0 * versuch)
+
+    if os.path.exists(ziel_pfad) and os.path.getsize(ziel_pfad) > 10:
+        print(f"[FALLBACK] Behalte bestehende Datei {ziel_pfad}.")
+        return True
+    return False
+
+
+def lade_json_url(url: str, ziel_pfad: str, max_alter_sek: int = 600, force: bool = False, timeout: int = 20) -> bool:
+    if not force and _cache_ist_aktuell(ziel_pfad, max_alter_sek):
+        print(f"[CACHE] {ziel_pfad} ist aktuell – übersprungen.")
+        return True
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_text = resp.read().decode("utf-8")
-        if not raw_text.strip():
-            raise ValueError("Leere WSPR-Antwort")
-        target_path.write_text(raw_text, encoding="utf-8")
-        zeilen = len(raw_text.strip().splitlines())
-        print(f"[ok] {target_path.name} ({zeilen} Zeilen) in {target_path.parent}/ gespeichert.")
+            roh = resp.read().decode("utf-8")
+        json.loads(roh)  # Validierung gültiges JSON
+        _atomar_schreiben(ziel_pfad, roh)
+        print(f"[OK] {ziel_pfad} geladen.")
         return True
     except Exception as exc:
-        if target_path.exists() and target_path.stat().st_size > 10:
-            print(f"[fallback] {target_path.name} WSPR-Abfrage fehlgeschlagen ({exc}) – nutze Cache.")
-            return True
-        print(f"[warn] {target_path.name} WSPR-Abfrage fehlgeschlagen: {exc}")
-        return False
+        print(f"[WARN] Download {ziel_pfad} fehlgeschlagen: {exc}")
+        return os.path.exists(ziel_pfad) and os.path.getsize(ziel_pfad) > 10
 
 
-def fetch_wspr_datasets(cache_dir: Path = CACHE_DIR) -> dict[str, bool]:
-    """Lädt die WSPR-Datensätze (DL 1h, DL 24h, 160m 24h, Sporadic-E 1h) in den Cache."""
-    dl_prefixes_sql = ", ".join(f"'{p}'" for p in DL_PREFIXES)
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Lädt Rohdaten/Caches für das HF-Ausbreitungs-Dashboard.")
+    parser.add_argument("--force", action="store_true", help="Ignoriert Cache-Alter und lädt alles neu.")
+    parser.add_argument("--max-age", type=int, default=600, help="Maximales Cache-Alter in Sekunden (Standard: 600).")
+    args = parser.parse_args()
 
-    sql_dl_1h = f"""
-        SELECT time, band, tx_sign, rx_sign, rx_lat, rx_lon, distance, azimuth, snr
-        FROM wspr.rx
-        WHERE time >= now() - INTERVAL 1 HOUR
-          AND substring(tx_sign, 1, 2) IN ({dl_prefixes_sql})
-          AND tx_lat BETWEEN 47.2 AND 55.1
-          AND tx_lon BETWEEN 5.8 AND 15.1
-          AND distance BETWEEN 50 AND 20000
-          AND azimuth BETWEEN 0 AND 360
-        ORDER BY time DESC
-        LIMIT 8000
-        FORMAT JSONEachRow
-    """
+    start_ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    print(f"=== Start Daten-Download ({start_ts}) ===")
 
-    sql_dl_24h = f"""
-        SELECT time, band, tx_sign, rx_sign, rx_lat, rx_lon, distance, azimuth, snr
-        FROM wspr.rx
-        WHERE time >= now() - INTERVAL 24 HOUR
-          AND substring(tx_sign, 1, 2) IN ({dl_prefixes_sql})
-          AND tx_lat BETWEEN 47.2 AND 55.1
-          AND tx_lon BETWEEN 5.8 AND 15.1
-          AND distance BETWEEN 50 AND 20000
-          AND azimuth BETWEEN 0 AND 360
-        ORDER BY time DESC
-        LIMIT 25000
-        FORMAT JSONEachRow
-    """
+    lade_wspr_sql(SQL_WSPR_1H_DL, "wspr_dl_1h_cache.json", max_alter_sek=args.max_age, force=args.force)
+    lade_wspr_sql(SQL_WSPR_160M_24H_DL, "wspr_160m_24h.json", max_alter_sek=max(args.max_age, 900), force=args.force)
+    lade_wspr_sql(SQL_WSPR_ES_1H, "wspr_es_1h.json", max_alter_sek=args.max_age, force=args.force)
+    lade_wspr_sql(SQL_WSPR_LOWBANDS_24H_DL, "wspr_lowbands_24h_cache.json", max_alter_sek=max(args.max_age, 900), force=args.force)
 
-    sql_160m_24h = f"""
-        SELECT time, band, tx_sign, rx_sign, distance, azimuth, snr
-        FROM wspr.rx
-        WHERE time >= now() - INTERVAL 24 HOUR
-          AND band = 1
-          AND substring(tx_sign, 1, 2) IN ({dl_prefixes_sql})
-          AND tx_lat BETWEEN 47.2 AND 55.1
-          AND tx_lon BETWEEN 5.8 AND 15.1
-          AND distance BETWEEN 50 AND 20000
-          AND azimuth BETWEEN 0 AND 360
-        ORDER BY time DESC
-        LIMIT 5000
-        FORMAT JSONEachRow
-    """
-
-    sql_es_1h = """
-        SELECT time, band, tx_sign, rx_sign, distance, azimuth, snr
-        FROM wspr.rx
-        WHERE time >= now() - INTERVAL 1 HOUR
-          AND band IN (28, 50)
-          AND distance BETWEEN 600 AND 2300
-          AND azimuth BETWEEN 0 AND 360
-          AND (
-              (tx_lat BETWEEN 47.2 AND 55.1 AND tx_lon BETWEEN 5.8 AND 15.1)
-              OR
-              (rx_lat BETWEEN 47.2 AND 55.1 AND rx_lon BETWEEN 5.8 AND 15.1)
-          )
-        ORDER BY time DESC
-        LIMIT 3000
-        FORMAT JSONEachRow
-    """
-
-    return {
-        "wspr_dl_1h_cache.json": _query_wspr_to_cache(sql_dl_1h, cache_dir / "wspr_dl_1h_cache.json", max_age_seconds=600),
-        "wspr_dl_24h.json": _query_wspr_to_cache(sql_dl_24h, cache_dir / "wspr_dl_24h.json", max_age_seconds=900),
-        "wspr_160m_24h.json": _query_wspr_to_cache(sql_160m_24h, cache_dir / "wspr_160m_24h.json", max_age_seconds=900),
-        "wspr_es_1h.json": _query_wspr_to_cache(sql_es_1h, cache_dir / "wspr_es_1h.json", max_age_seconds=600),
-    }
-
-
-def fetch_all(cache_dir: Path = CACHE_DIR, output_dir: Path = OUTPUT_DIR) -> dict:
-    """Lädt alle externen Rohdaten in cache/ und stellt sicher, dass output/ existiert."""
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    status = {
-        "clt_f107_nf_final.txt": _download_file(
-            SOURCES["wettzell_f107"], cache_dir / "clt_f107_nf_final.txt", max_age_seconds=3600
-        ),
-        "gfz_since_1932.txt": _download_file(
-            SOURCES["gfz_kp_ap_sn"], cache_dir / "gfz_since_1932.txt", max_age_seconds=3600
-        ),
-        "xrays_7d.json": _download_file(
-            SOURCES["noaa_xrays_7d"], cache_dir / "xrays_7d.json", max_age_seconds=600
-        ),
-        "solarwind_plasma.json": _download_file(
-            SOURCES["noaa_sw_plasma"], cache_dir / "solarwind_plasma.json", max_age_seconds=300
-        ),
-        "solarwind_mag.json": _download_file(
-            SOURCES["noaa_sw_mag"], cache_dir / "solarwind_mag.json", max_age_seconds=300
-        ),
-        "ionosonden.json": _download_file(
-            SOURCES["ionosonden_json"], cache_dir / "ionosonden.json", max_age_seconds=600
-        ),
-    }
-
-    status.update(fetch_wspr_datasets(cache_dir=cache_dir))
-
-    manifest_path = cache_dir / "fetch_manifest.json"
-    manifest = {
-        "fetched_at_epoch": int(time.time()),
-        "cache_dir": str(cache_dir),
-        "output_dir": str(output_dir),
-        "files": status,
-    }
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    return manifest
+    print("=== Daten-Download abgeschlossen ===")
 
 
 if __name__ == "__main__":
-    fetch_all()
+    main()
