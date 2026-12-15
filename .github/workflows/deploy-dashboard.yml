@@ -19,13 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Python einrichten & pip-Cache nutzen
-        uses: actions/setup-python@v5
+      - name: Python einrichten
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-          cache: "pip"
+          python-version: "3.13"
 
       - name: Abhängigkeiten installieren
         run: |
