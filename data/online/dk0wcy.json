@@ -1,0 +1,85 @@
+{
+  "source": "http://dk0wcy.de/magnetogram/",
+  "latest": {
+    "time": "2026-12-28T19:21:00+00:00",
+    "observed_utc": null,
+    "planetary_a": 5,
+    "kiel_a": 8,
+    "sunspot_number": 67,
+    "solar_flux": 103.1,
+    "kiel_3h_k": 3,
+    "kiel_current_k": 3.12,
+    "aurora": "no",
+    "solar_activity": "eruptive",
+    "geomagnetic_field": "quiet"
+  },
+  "data": [
+    {
+      "time": "2026-12-28T19:21:00+00:00",
+      "observed_utc": null,
+      "planetary_a": 5,
+      "kiel_a": 8,
+      "sunspot_number": 67,
+      "solar_flux": 103.1,
+      "kiel_3h_k": 3,
+      "kiel_current_k": 3.12,
+      "aurora": "no",
+      "solar_activity": "eruptive",
+      "geomagnetic_field": "quiet"
+    },
+    {
+      "time": "2026-12-27T18:19:00+00:00",
+      "observed_utc": null,
+      "planetary_a": 5,
+      "kiel_a": 7,
+      "sunspot_number": 58,
+      "solar_flux": 91.9,
+      "kiel_3h_k": 3,
+      "kiel_current_k": 3.02,
+      "aurora": "no",
+      "solar_activity": "eruptive",
+      "geomagnetic_field": "quiet"
+    },
+    {
+      "time": "2026-12-27T17:19:00+00:00",
+      "observed_utc": null,
+      "planetary_a": 5,
+      "kiel_a": 7,
+      "sunspot_number": 58,
+      "solar_flux": 91.9,
+      "kiel_3h_k": 2,
+      "kiel_current_k": 2.94,
+      "aurora": "no",
+      "solar_activity": "eruptive",
+      "geomagnetic_field": "quiet"
+    },
+    {
+      "time": "2026-12-27T16:19:00+00:00",
+      "observed_utc": null,
+      "planetary_a": 5,
+      "kiel_a": 7,
+      "sunspot_number": 58,
+      "solar_flux": 91.9,
+      "kiel_3h_k": 2,
+      "kiel_current_k": 3.1,
+      "aurora": "no",
+      "solar_activity": "eruptive",
+      "geomagnetic_field": "quiet"
+    },
+    {
+      "time": "2026-12-27T16:05:00+00:00",
+      "observed_utc": null,
+      "planetary_a": 5,
+      "kiel_a": 7,
+      "sunspot_number": 58,
+      "solar_flux": 91.9,
+      "kiel_3h_k": 2,
+      "kiel_current_k": 3.1,
+      "aurora": "no",
+      "solar_activity": "eruptive",
+      "geomagnetic_field": "quiet"
+    }
+  ],
+  "rows": 5,
+  "updated_at_utc": "2026-12-28T19:21:19.285829+00:00"
+}

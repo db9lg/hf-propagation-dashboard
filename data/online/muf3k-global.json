@@ -1,0 +1,764 @@
+{
+  "source": "https://prop.kc2g.com/api/stations.json",
+  "snapshot": true,
+  "stations": 84,
+  "updated_at_utc": "2026-12-28T19:41:18.126755+00:00",
+  "data": [
+    {
+      "station": "AL945",
+      "name": "Alpena MI, USA",
+      "lat": 45.07,
+      "lon": -83.56,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 22.181,
+      "fof2": 7.775
+    },
+    {
+      "station": "AS00Q",
+      "name": "Ascension Island",
+      "lat": -7.95,
+      "lon": -14.4,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 36.684,
+      "fof2": 12.575
+    },
+    {
+      "station": "AS237",
+      "name": "Ashkhabad",
+      "lat": 37.9,
+      "lon": 58.3,
+      "time": "2021-08-23T12:00:01",
+      "muf3000": 3.0,
+      "fof2": 8.2
+    },
+    {
+      "station": "AT138",
+      "name": "Athens, Greece",
+      "lat": 38.0,
+      "lon": 23.5,
+      "time": "2026-12-28T14:25:00",
+      "muf3000": 15.002,
+      "fof2": 6.23
+    },
+    {
+      "station": "AU930",
+      "name": "Austin, TX, USA",
+      "lat": 30.4,
+      "lon": -97.7,
+      "time": "2026-03-19T22:10:05",
+      "muf3000": 28.827,
+      "fof2": 8.6
+    },
+    {
+      "station": "BBJ3R",
+      "name": "Bahia Blanca, Argentina",
+      "lat": -38.7,
+      "lon": -62.3,
+      "time": "2026-12-28T19:20:00",
+      "muf3000": 28.6,
+      "fof2": 9.9
+    },
+    {
+      "station": "BC840",
+      "name": "Boulder, CO, USA",
+      "lat": 40.0,
+      "lon": -105.3,
+      "time": "2024-04-16T16:15:05",
+      "muf3000": 17.415,
+      "fof2": 4.85
+    },
+    {
+      "station": "BLJ03",
+      "name": "Belem, Brazil",
+      "lat": 1.43,
+      "lon": -48.44,
+      "time": "2025-12-30T12:40:00",
+      "muf3000": 29.438,
+      "fof2": 11.175
+    },
+    {
+      "station": "BR52P",
+      "name": "Brisbane, Australia",
+      "lat": -27.06,
+      "lon": 153.06,
+      "time": "2026-11-10T22:14:00",
+      "muf3000": 24.753,
+      "fof2": 7.661
+    },
+    {
+      "station": "BVJ03",
+      "name": "Boa Vista, Brazil",
+      "lat": 2.8,
+      "lon": -60.7,
+      "time": "2026-12-22T00:00:00",
+      "muf3000": 36.592,
+      "fof2": 9.45
+    },
+    {
+      "station": "CAJ2M",
+      "name": "Cachoeira Paulista, Brazil",
+      "lat": -22.7,
+      "lon": -45.0,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 36.271,
+      "fof2": 11.9
+    },
+    {
+      "station": "CGK21",
+      "name": "Campo Grande, Brazil",
+      "lat": -20.5,
+      "lon": -55.0,
+      "time": "2026-12-21T23:40:00",
+      "muf3000": 26.589,
+      "fof2": 7.9
+    },
+    {
+      "station": "CN53L",
+      "name": "Camden, Australia",
+      "lat": -34.05,
+      "lon": 150.67,
+      "time": "2020-12-30T12:00:00",
+      "muf3000": 18.402,
+      "fof2": 6.759
+    },
+    {
+      "station": "CS31K",
+      "name": "Cocos Island",
+      "lat": -12.18,
+      "lon": 96.83,
+      "time": "2026-04-20T06:45:00",
+      "muf3000": 40.724,
+      "fof2": 12.852
+    },
+    {
+      "station": "CW46O",
+      "name": "Casey, Antarctica",
+      "lat": -66.28,
+      "lon": 110.53,
+      "time": "2023-08-25T09:00:00",
+      "muf3000": 18.69,
+      "fof2": 7.124
+    },
+    {
+      "station": "DB049",
+      "name": "Dourbes, Belgium",
+      "lat": 50.1,
+      "lon": 4.6,
+      "time": "2026-12-28T19:30:01",
+      "muf3000": 8.882,
+      "fof2": 2.7
+    },
+    {
+      "station": "DH224",
+      "name": "Al Dhafra AFB",
+      "lat": 24.24,
+      "lon": 54.58,
+      "time": "2023-08-18T19:15:00",
+      "muf3000": 20.366,
+      "fof2": 7.75
+    },
+    {
+      "station": "DI373",
+      "name": "Dikson",
+      "lat": 73.5,
+      "lon": 80.4,
+      "time": "2021-08-23T15:00:01",
+      "muf3000": 3.2,
+      "fof2": 4.4
+    },
+    {
+      "station": "DW41K",
+      "name": "Darwin, Australia",
+      "lat": -12.45,
+      "lon": 130.95,
+      "time": "2026-12-28T19:25:00",
+      "muf3000": 28.071,
+      "fof2": 7.847
+    },
+    {
+      "station": "EA036",
+      "name": "El Arenosillo, Spain",
+      "lat": 37.1,
+      "lon": -6.7,
+      "time": "2026-10-22T11:10:01",
+      "muf3000": 30.682,
+      "fof2": 8.85
+    },
+    {
+      "station": "EA653",
+      "name": "Eareckson Air Station",
+      "lat": 52.73,
+      "lon": -174.08,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 16.269,
+      "fof2": 5.832
+    },
+    {
+      "station": "EB040",
+      "name": "Roquetes, Spain",
+      "lat": 40.8,
+      "lon": 0.5,
+      "time": "2026-12-28T19:30:01",
+      "muf3000": 13.196,
+      "fof2": 3.6
+    },
+    {
+      "station": "EG931",
+      "name": "Eglin AFB, FL, USA",
+      "lat": 30.5,
+      "lon": -86.5,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 29.613,
+      "fof2": 10.438
+    },
+    {
+      "station": "EI764",
+      "name": "Eielson AFB AK, USA",
+      "lat": 64.66,
+      "lon": -147.07,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 17.476,
+      "fof2": 5.963
+    },
+    {
+      "station": "FF051",
+      "name": "Fairford, England",
+      "lat": 51.7,
+      "lon": -1.5,
+      "time": "2026-12-28T15:15:00",
+      "muf3000": 19.61,
+      "fof2": 5.4
+    },
+    {
+      "station": "FZA0M",
+      "name": "Fortaleza, Brazil",
+      "lat": -3.9,
+      "lon": -38.4,
+      "time": "2025-04-10T02:40:00",
+      "muf3000": 48.177,
+      "fof2": 14.35
+    },
+    {
+      "station": "GA762",
+      "name": "Gakona, AK, USA",
+      "lat": 62.38,
+      "lon": -145.0,
+      "time": "2026-12-28T19:30:05",
+      "muf3000": 17.508,
+      "fof2": 4.75
+    },
+    {
+      "station": "GM037",
+      "name": "Gibilmanna, Italy",
+      "lat": 37.9,
+      "lon": 14.0,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 13.77,
+      "fof2": 3.6
+    },
+    {
+      "station": "GR13L",
+      "name": "Grahamstown, South Africa",
+      "lat": -33.3,
+      "lon": 26.5,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 18.568,
+      "fof2": 5.85
+    },
+    {
+      "station": "GU513",
+      "name": "Guam, USA",
+      "lat": 13.62,
+      "lon": 144.86,
+      "time": "2026-12-28T15:22:30",
+      "muf3000": 12.661,
+      "fof2": 3.95
+    },
+    {
+      "station": "HAJ43",
+      "name": "HAJ43",
+      "lat": 42.45,
+      "lon": -71.2,
+      "time": "2022-09-16T22:00:05",
+      "muf3000": 28.562,
+      "fof2": 9.4
+    },
+    {
+      "station": "HE13N",
+      "name": "Hermanus, South Africa",
+      "lat": -34.42,
+      "lon": 19.22,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 19.09,
+      "fof2": 6.2
+    },
+    {
+      "station": "HO54K",
+      "name": "Hobart, Australia",
+      "lat": -42.92,
+      "lon": 147.32,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 18.023,
+      "fof2": 5.742
+    },
+    {
+      "station": "IC437",
+      "name": "I-Cheon, South Korea",
+      "lat": 37.14,
+      "lon": 127.54,
+      "time": "2026-05-21T14:37:30",
+      "muf3000": 18.591,
+      "fof2": 6.6
+    },
+    {
+      "station": "IF843",
+      "name": "Idaho Natl Lab, ID, USA",
+      "lat": 43.81,
+      "lon": -112.68,
+      "time": "2026-12-18T00:15:00",
+      "muf3000": 17.722,
+      "fof2": 5.05
+    },
+    {
+      "station": "JB57N",
+      "name": "Jang Bogo, Antartica",
+      "lat": -74.62,
+      "lon": 164.24,
+      "time": "2024-08-22T19:24:48",
+      "muf3000": 10.841,
+      "fof2": 4.51
+    },
+    {
+      "station": "JJ433",
+      "name": "Jeju Island, Korea",
+      "lat": 33.43,
+      "lon": 126.3,
+      "time": "2026-05-21T14:45:00",
+      "muf3000": 19.488,
+      "fof2": 6.85
+    },
+    {
+      "station": "JR055",
+      "name": "Juliusruh, Germany",
+      "lat": 54.6,
+      "lon": 13.4,
+      "time": "2026-12-28T19:33:16",
+      "muf3000": 6.648,
+      "fof2": 2.25
+    },
+    {
+      "station": "KB548",
+      "name": "Khabarovsk, Russia",
+      "lat": 48.5,
+      "lon": 135.1,
+      "time": "2021-08-23T09:00:01",
+      "muf3000": 16.32,
+      "fof2": 4.8
+    },
+    {
+      "station": "LL721",
+      "name": "Lualualei, Hawaii",
+      "lat": 21.43,
+      "lon": -158.15,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 26.839,
+      "fof2": 9.0
+    },
+    {
+      "station": "LM42B",
+      "name": "Learmonth, Australia",
+      "lat": -21.8,
+      "lon": 114.1,
+      "time": "2024-06-07T12:15:00",
+      "muf3000": 14.285,
+      "fof2": 4.2
+    },
+    {
+      "station": "LM42J",
+      "name": "Learmonth",
+      "lat": -22.2,
+      "lon": 114.1,
+      "time": "2026-02-03T23:56:00",
+      "muf3000": 17.854,
+      "fof2": 6.347
+    },
+    {
+      "station": "LO168",
+      "name": "LO168",
+      "lat": 68.0,
+      "lon": 35.02,
+      "time": "2015-06-10T06:55:00",
+      "muf3000": 14.688,
+      "fof2": 5.983
+    },
+    {
+      "station": "LV12P",
+      "name": "Louisvale, South Africa",
+      "lat": -28.5,
+      "lon": 21.2,
+      "time": "2026-01-22T18:25:00",
+      "muf3000": 19.719,
+      "fof2": 5.325
+    },
+    {
+      "station": "MA155",
+      "name": "Moscow, Russia MA155",
+      "lat": 55.5,
+      "lon": 37.3,
+      "time": "2022-06-16T08:15:00",
+      "muf3000": 17.5,
+      "fof2": 5.9
+    },
+    {
+      "station": "MA560",
+      "name": "Magadan, Russia MA560",
+      "lat": 60.09,
+      "lon": 150.93,
+      "time": "2022-03-30T06:00:01",
+      "muf3000": 24.18,
+      "fof2": 7.45
+    },
+    {
+      "station": "MG560",
+      "name": "Magadan, Russia",
+      "lat": 60.0,
+      "lon": 151.0,
+      "time": "2021-08-23T15:00:01",
+      "muf3000": 9.3,
+      "fof2": 3.0
+    },
+    {
+      "station": "MHJ45",
+      "name": "Millstone Hill, MA, USA",
+      "lat": 42.6,
+      "lon": -71.5,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 25.583,
+      "fof2": 6.875
+    },
+    {
+      "station": "MM168",
+      "name": "Murmansk, Russia",
+      "lat": 69.0,
+      "lon": 33.0,
+      "time": "2021-08-23T16:00:01",
+      "muf3000": 14.19,
+      "fof2": 4.3
+    },
+    {
+      "station": "MO155",
+      "name": "Moscow, Russia",
+      "lat": 55.47,
+      "lon": 37.3,
+      "time": "2022-03-26T09:01:00",
+      "muf3000": 24.81,
+      "fof2": 7.472
+    },
+    {
+      "station": "MO156",
+      "name": "Elektrougli, Russia",
+      "lat": 55.76,
+      "lon": 38.28,
+      "time": "2022-03-30T06:00:00",
+      "muf3000": 19.22,
+      "fof2": 6.31
+    },
+    {
+      "station": "MU12K",
+      "name": "Madimbo, South Africa",
+      "lat": -22.39,
+      "lon": 30.88,
+      "time": "2016-06-01T23:45:00",
+      "muf3000": 8.486,
+      "fof2": 2.775
+    },
+    {
+      "station": "MW26P",
+      "name": "Mawson Station, Antarctica",
+      "lat": -67.6,
+      "lon": 62.88,
+      "time": "2026-02-03T23:35:00",
+      "muf3000": 11.219,
+      "fof2": 3.905
+    },
+    {
+      "station": "MZ152",
+      "name": "Warsaw, Poland",
+      "lat": 52.2,
+      "lon": 21.1,
+      "time": "2026-12-14T11:45:00",
+      "muf3000": 24.49,
+      "fof2": 7.9
+    },
+    {
+      "station": "NI135",
+      "name": "Nicosia, Cyprus",
+      "lat": 35.03,
+      "lon": 33.16,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 9.938,
+      "fof2": 3.025
+    },
+    {
+      "station": "NI63_",
+      "name": "Norfolk, Australia",
+      "lat": -29.03,
+      "lon": 167.97,
+      "time": "2026-12-15T04:15:00",
+      "muf3000": 21.153,
+      "fof2": 7.29
+    },
+    {
+      "station": "OK426",
+      "name": "Okinawa, Japan",
+      "lat": 26.33,
+      "lon": 127.8,
+      "time": "2023-05-20T13:40:00",
+      "muf3000": 15.954,
+      "fof2": 4.368
+    },
+    {
+      "station": "PA836",
+      "name": "Pt Arguello, CA, USA",
+      "lat": 34.8,
+      "lon": -120.5,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 27.963,
+      "fof2": 10.113
+    },
+    {
+      "station": "PE43K",
+      "name": "Perth, Australia",
+      "lat": -32.0,
+      "lon": 116.13,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 12.853,
+      "fof2": 4.086
+    },
+    {
+      "station": "PF765",
+      "name": "Poker Flat, AK, USA",
+      "lat": 65.13,
+      "lon": -147.45,
+      "time": "2026-12-28T19:30:10",
+      "muf3000": 14.045,
+      "fof2": 3.95
+    },
+    {
+      "station": "PQ052",
+      "name": "Pruhonice, Czech Republic",
+      "lat": 50.0,
+      "lon": 14.6,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 8.937,
+      "fof2": 2.7
+    },
+    {
+      "station": "PRJ18",
+      "name": "Ramey, Puerto Rico",
+      "lat": 18.5,
+      "lon": -67.1,
+      "time": "2022-03-22T18:15:05",
+      "muf3000": 40.892,
+      "fof2": 12.55
+    },
+    {
+      "station": "PSJ5J",
+      "name": "Port Stanley, Falkland Islands",
+      "lat": -51.6,
+      "lon": -57.9,
+      "time": "2017-01-21T23:00:00",
+      "muf3000": 22.361,
+      "fof2": 7.4
+    },
+    {
+      "station": "RA041",
+      "name": "Rome, Italy RA041",
+      "lat": 41.8,
+      "lon": 12.5,
+      "time": "2024-11-18T20:45:00",
+      "muf3000": 10.4,
+      "fof2": 3.6
+    },
+    {
+      "station": "RL052",
+      "name": "Chilton, United Kingdom",
+      "lat": 51.5,
+      "lon": -0.6,
+      "time": "2024-08-22T19:00:00",
+      "muf3000": 21.54,
+      "fof2": 7.15
+    },
+    {
+      "station": "RM041",
+      "name": "Rome, Italy",
+      "lat": 41.8,
+      "lon": 12.5,
+      "time": "2026-12-28T19:15:00",
+      "muf3000": 13.68,
+      "fof2": 3.6
+    },
+    {
+      "station": "RO041",
+      "name": "Rome, Italy RO041",
+      "lat": 41.8,
+      "lon": 12.5,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 12.808,
+      "fof2": 3.35
+    },
+    {
+      "station": "SAA0K",
+      "name": "Sao Luis, Brazil",
+      "lat": -2.6,
+      "lon": -44.2,
+      "time": "2026-12-18T13:40:00",
+      "muf3000": 17.622,
+      "fof2": 6.85
+    },
+    {
+      "station": "SD266",
+      "name": "Salekhard, Russia",
+      "lat": 66.5,
+      "lon": 66.5,
+      "time": "2021-08-23T16:00:01",
+      "muf3000": 12.8,
+      "fof2": 4.0
+    },
+    {
+      "station": "SMK29",
+      "name": "Santa Maria, Brazil",
+      "lat": -29.73,
+      "lon": -53.71,
+      "time": "2023-11-15T13:40:00",
+      "muf3000": 29.74,
+      "fof2": 10.2
+    },
+    {
+      "station": "SO148",
+      "name": "Sopron, Hungary",
+      "lat": 47.63,
+      "lon": 16.72,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 9.108,
+      "fof2": 2.85
+    },
+    {
+      "station": "SO166",
+      "name": "Sodankyla, Finland",
+      "lat": 67.4,
+      "lon": 26.6,
+      "time": "2023-05-20T12:30:00",
+      "muf3000": 10.884,
+      "fof2": 4.549
+    },
+    {
+      "station": "THJ76",
+      "name": "Thule, Greenland",
+      "lat": 76.54,
+      "lon": -68.44,
+      "time": "2024-04-30T23:30:00",
+      "muf3000": 21.502,
+      "fof2": 7.563
+    },
+    {
+      "station": "TK356",
+      "name": "Tomsk, Russia",
+      "lat": 56.5,
+      "lon": 84.9,
+      "time": "2021-08-23T15:00:01",
+      "muf3000": 16.66,
+      "fof2": 4.9
+    },
+    {
+      "station": "TO536",
+      "name": "Kokubunji, Japan",
+      "lat": 35.7,
+      "lon": 139.5,
+      "time": "2023-05-20T13:40:00",
+      "muf3000": 18.363,
+      "fof2": 5.994
+    },
+    {
+      "station": "TR170",
+      "name": "EISCAT Tromso, Norway",
+      "lat": 69.58,
+      "lon": 19.22,
+      "time": "2024-08-22T19:26:00",
+      "muf3000": 17.706,
+      "fof2": 6.037
+    },
+    {
+      "station": "TUJ2O",
+      "name": "Tucuman, Argentina TUJ2O",
+      "lat": -26.9,
+      "lon": -65.4,
+      "time": "2026-12-17T18:00:00",
+      "muf3000": 33.7,
+      "fof2": 11.0
+    },
+    {
+      "station": "TV51R",
+      "name": "Townsville, Australia",
+      "lat": -19.63,
+      "lon": 146.85,
+      "time": "2026-12-28T19:30:00",
+      "muf3000": 22.673,
+      "fof2": 6.817
+    },
+    {
+      "station": "VT139",
+      "name": "San Vito, Italy",
+      "lat": 40.6,
+      "lon": 17.8,
+      "time": "2024-08-22T19:07:30",
+      "muf3000": 23.643,
+      "fof2": 8.275
+    },
+    {
+      "station": "WA619",
+      "name": "Wake Island",
+      "lat": 19.294,
+      "lon": 166.647,
+      "time": "2024-04-29T18:37:30",
+      "muf3000": 28.684,
+      "fof2": 8.55
+    },
+    {
+      "station": "WI937",
+      "name": "Wallops Island, VA, USA WI937",
+      "lat": 37.936,
+      "lon": -75.578,
+      "time": "2021-12-06T22:00:01",
+      "muf3000": 15.545,
+      "fof2": 4.46
+    },
+    {
+      "station": "WK546",
+      "name": "Wakanai, Japan",
+      "lat": 45.4,
+      "lon": 141.7,
+      "time": "2023-05-20T13:50:00",
+      "muf3000": 18.855,
+      "fof2": 6.721
+    },
+    {
+      "station": "WP937",
+      "name": "Wallops Island, VA, USA",
+      "lat": 37.9,
+      "lon": -75.5,
+      "time": "2024-06-24T18:45:08",
+      "muf3000": 25.858,
+      "fof2": 10.925
+    },
+    {
+      "station": "YG431",
+      "name": "Yamagawa, Japan",
+      "lat": 31.2,
+      "lon": 130.6,
+      "time": "2023-05-20T11:55:00",
+      "muf3000": 10.633,
+      "fof2": 2.93
+    }
+  ]
+}

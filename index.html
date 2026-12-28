@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HF Propagation Dashboard · Propagation and Solar Cycle 25+</title>
+  <style>
+    :root {
+      --darc-blue: #004687;
+      --darc-blue-dark: #00315e;
+      --darc-blue-soft: #e6eff8;
+      --solar-amber: #d97706;
+      --solar-gold: #f59e0b;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 49, 94, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Topbar im DARC-Stil */
+    .topbar {
+      background: linear-gradient(90deg, var(--darc-blue-dark) 0%, var(--darc-blue) 65%, #0a5ca8 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--solar-gold);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .brand-mark {
+      background: #fff;
+      color: var(--darc-blue-dark);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: #dbeafe;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .hamgroup-pill {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    button, select, input {
+      font: inherit;
+      border-radius: 8px;
+    }
+    .btn {
+      background: #fff;
+      color: var(--darc-blue-dark);
+      border: 1px solid transparent;
+      padding: 0.48rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { background: var(--darc-blue-soft); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-primary {
+      background: var(--darc-blue);
+      color: #fff;
+      border-color: var(--darc-blue);
+    }
+    .btn-primary:hover { background: var(--darc-blue-dark); }
+
+    /* Layout mit erweiterbarem Menü */
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .shell.nav-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .shell.nav-collapsed .sidebar {
+      display: none;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 0.9rem;
+      position: sticky;
+      top: 4.9rem;
+    }
+    .sidebar-heading {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+    details.nav-group {
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: var(--surface-2);
+      margin-bottom: 0.55rem;
+      overflow: hidden;
+    }
+    details.nav-group summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.6rem 0.75rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--darc-blue-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.nav-group summary::-webkit-details-marker { display: none; }
+    details.nav-group summary::after {
+      content: "+";
+      font-weight: 700;
+      color: var(--solar-amber);
+    }
+    details.nav-group[open] summary::after { content: "−"; }
+    .nav-links {
+      display: grid;
+      padding: 0.25rem 0.5rem 0.55rem;
+      gap: 0.2rem;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-links a:hover {
+      background: var(--darc-blue-soft);
+      color: var(--darc-blue-dark);
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+    }
+
+    /* Rotator für Standard-Auswertungen */
+    .rotator-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .rotator-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--darc-blue-dark);
+    }
+    .rotator-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr);
+      gap: 1rem;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.85rem;
+      align-items: center;
+    }
+    .stage-media {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-media img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+    }
+    .stage-meta h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      color: var(--darc-blue-dark);
+    }
+    .stage-meta p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .progress-wrap {
+      height: 5px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--darc-blue), var(--solar-gold));
+      transition: width 0.1s linear;
+    }
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .dot-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dot-btn.active {
+      background: var(--darc-blue);
+      color: #fff;
+      border-color: var(--darc-blue);
+    }
+
+    /* Status-Karten */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+    .status-card {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--darc-blue);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      background: var(--surface-2);
+    }
+    .badge {
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    /* Standard-Auswertungen Raster */
+    .section-title {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+      color: var(--darc-blue-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .maps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+    .maps-grid figure {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.6rem;
+    }
+    .maps-grid img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: #fff;
+    }
+    figcaption {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Inspektor */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    select, input {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.48rem 0.7rem;
+      font-size: 0.9rem;
+    }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 0.9rem;
+      overflow: auto;
+      max-height: 340px;
+      font-size: 0.82rem;
+    }
+
+    section[id] {
+      scroll-margin-top: 6.25rem; /* ca. 100px Platz unter der Topbar */
+    }
+
+    @media (max-width: 720px) {
+      section[id] {
+        scroll-margin-top: 8.5rem;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .shell, .shell.nav-collapsed { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    /* Statuszeile / Footer */
+    .statusbar {
+      background: var(--darc-blue-dark);
+      color: #dbeafe;
+      border-top: 3px solid var(--solar-gold);
+      margin-top: 1.5rem;
+      font-size: 0.84rem;
+    }
+    .statusbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .statusbar a {
+      color: #fef3c7;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(254, 243, 199, 0.55);
+      cursor: pointer;
+    }
+    .statusbar a:hover {
+      color: #fff;
+      border-bottom-color: #fff;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div>
+          <h1 class="brand-title">Propagation Dashboard</h1>
+          <div class="brand-sub">
+            <span class="hamgroup-pill">HAMgroup: Propagation and Solar Cycle 25+</span>
+            <span>Live-JSONs &amp; Ionosonden-Karten</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="toggleNavBtn" class="btn btn-ghost" type="button" aria-expanded="true">Menü</button>
+        <button id="reloadBtn" class="btn" type="button">Neu laden</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="shell">
+    <aside class="sidebar" aria-label="Auswertungsmenü">
+      <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
+
+      <details class="nav-group" open>
+        <summary>Start &amp; Überblick</summary>
+        <div class="nav-links">
+          <a href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>Seite</span></a>
+          <a href="#rotator">Standard-Rotator <span>→</span></a>
+          <a href="#status">Live-Quellen (JSON) <span>→</span></a>
+          <a href="#karten">Alle Kartenansichten <span>→</span></a>
+        </div>
+      </details>
+
+      <details class="nav-group" open>
+        <summary>MUFD &amp; Ionosonden</summary>
+        <div class="nav-links">
+          <a href="#karten" data-select-source="./data/online/muf3k-global.json">MUF3K Global <span>JSON</span></a>
+          <a href="#karten" data-select-source="./data/online/muf3k-juliusruh_1M.json">Juliusruh 1M <span>JSON</span></a>
+          <a href="#rotator" data-slide="0">Europa (+2000 km) <span>PNG</span></a>
+          <a href="#rotator" data-slide="1">Weltkarte IDW <span>PNG</span></a>
+        </div>
+      </details>
+
+      <details class="nav-group">
+        <summary>Baken &amp; WSPR</summary>
+        <div class="nav-links">
+          <a href="#inspektor" data-select-source="./data/online/wspr_1h_DL.json">WSPR 1h DL <span>JSON</span></a>
+          <a href="#inspektor" data-select-source="./data/online/dk0wcy.json">DK0WCY Beacon <span>JSON</span></a>
+          <a href="#inspektor" data-select-source="./data/online/wspr_3y0l.json">3Y0L WSPR <span>JSON</span></a>
+        </div>
+      </details>
+
+      <details class="nav-group">
+        <summary>Solar Cycle 25+ Links</summary>
+        <div class="nav-links">
+          <a href="https://www.darc.de" target="_blank" rel="noopener">DARC Portal <span>↗</span></a>
+          <a href="http://dk0wcy.de/" target="_blank" rel="noopener">AURORA BEACON - D K Ø W C Y <span>↗</span></a>
+          <a href="https://www.darc.de/der-club/distrikte/f/ortsverbaende/46/hamgroups/hamgroup-propagation-and-solar-cycle-25/" target="_blank" rel="noopener">HAMgroup Propagation and Solar Cycle '25 <span>↗</span></a>
+          <a href="https://www.darc.de/der-club/hamgroups/" target="_blank" rel="noopener">HAMgroup's im DARC <span>↗</span></a>
+          <a href="#inspektor">Daten-Inspektor <span>#</span></a>
+        </div>
+      </details>
+    </aside>
+
+    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+    <!-- "main"                                                                                                                                                                                                           -->
+    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+    <main>
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- DXpeditionblock : für 3Y0L                                                                                                                                                                                        -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" style="border-left:4px solid var(--solar-gold);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="muted" style="font-weight:700;color:var(--darc-blue-dark);">DXpedition · HF-Lagebild</div>
+          <strong>3Y0L Peter I Island (Ende Jan 2027)</strong>
+          <div class="muted">Geplante Abfahrt: 22.01.2027 · Pfad- &amp; Band-Check aus DL/Europa auf der Unterseite.</div>
+        </div>
+        <a class="btn btn-primary" style="text-decoration:none;" href="./3y0l.html">Zur 3Y0L-Seite →</a>
+      </section>
+
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- Hinweisblock : es wird nur am Bereich für 3YoL geasrbeitet                                                                                                                                                        -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" id="wip-notice" style="border-left:4px solid var(--solar-amber);background:#fffbeb;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="muted" style="font-weight:700;color:#92400e;">Projektstatus · Arbeitsstand</div>
+            <strong>Fokus aktuell auf 3Y0L Peter I Island</strong>
+            <div class="muted">
+              Derzeit wird vorrangig am Bereich für die 3Y0L-DXpedition gearbeitet. Alle übrigen Auswertungen,
+              JSON-Quellen und Ansichten funktionieren teilweise bzw. befinden sich noch im Aufbau.
+            </div>
+          </div>
+          <a class="btn" href="./3y0l.html">3Y0L-Bereich öffnen →</a>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- Alternierender Rotator für Standard-Auswertungen                                                                                                                                                                  -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" id="rotator">
+        <div class="rotator-head">
+          <h2>Standard-Auswertungen (alternierend)</h2>
+          <div class="rotator-controls">
+            <button id="prevSlideBtn" class="btn btn-ghost" style="color:var(--text);border-color:var(--border);" type="button">Zurück</button>
+            <button id="togglePlayBtn" class="btn btn-primary" type="button">Pause</button>
+            <button id="nextSlideBtn" class="btn btn-ghost" style="color:var(--text);border-color:var(--border);" type="button">Weiter</button>
+            <select id="intervalSelect" aria-label="Wechselintervall">
+              <option value="5000">5 s</option>
+              <option value="8000" selected>8 s</option>
+              <option value="15000">15 s</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+        <!-- "stage"                                                                                                                                                                                                           -->
+        <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+        <div class="stage">
+          <div class="stage-media" id="stageMedia"></div>
+          <div class="stage-meta">
+            <div class="muted" id="stageCounter">Auswertung 1 / 4</div>
+            <h3 id="stageTitle">Lade...</h3>
+            <p id="stageDesc"></p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a id="stageOpenLink" class="btn btn-primary" style="text-decoration:none;" target="_blank" rel="noopener">Bild öffnen</a>
+              <button id="stageInspectBtn" class="btn" style="border-color:var(--border);" type="button">Im Inspektor öffnen</button>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          </div>
+        </div>
+
+        <div class="dots" id="slideDots"></div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- Live-Status der JSON-Quellen                                                                                                                                                                                      -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" id="status">
+        <h2 class="section-title">Live-Quellen (Artifacts)</h2>
+        <div class="status-grid" id="statusCards"></div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- Wichtige Standard-Auswertungen                                                                                                                                                                                    -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" id="karten">
+        <h2 class="section-title">
+          <span>Karten &amp; PNG-Auswertungen</span>
+          <span class="muted">Automatische Erkennung unter ./data/maps/</span>
+        </h2>
+        <div class="maps-grid" id="mapsContainer">
+          <div class="muted">Prüfe bekannte Pfade unter <code>./data/maps/</code>...</div>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <!-- Daten-Inspektor                                                                                                                                                                                                   -->
+      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+      <section class="card" id="inspektor">
+        <h2 class="section-title">Daten-Inspektor (Filter &amp; Rohansicht)</h2>
+        <div class="controls">
+          <select id="sourceSelect">
+            <option value="./data/online/wspr_1h_DL.json">WSPR 1h DL</option>
+            <option value="./data/online/wspr_3y0l.json">3Y0L WSPR (Buckets)</option>
+            <option value="./data/online/dk0wcy.json">DK0WCY</option>
+            <option value="./data/online/muf3k-global.json">MUF3K Global</option>
+            <option value="./data/online/muf3k-juliusruh_1M.json">MUF3K Juliusruh 1M</option>
+          </select>
+          <input id="filterInput" type="search" placeholder="Textfilter (z. B. Rufzeichen, Band)..." />
+          <span class="muted" id="metaInfo"></span>
+        </div>
+        <pre id="jsonOutput">Lade Daten...</pre>
+      </section>
+    </main>
+    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+    <!-- ENDE "main"                                                                                                                                                                                                           -->
+    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+
+  </div>
+
+  <footer class="statusbar">
+    <div class="statusbar-inner">
+      <span>
+        Hinweis: Dies ist <strong>keine offizielle Seite des DARC e.V.</strong>, sondern ein privates Projekt, inspiriert von der HAMgroup „Propagation and Solar Cycle 25+“.
+      </span>
+      <span>
+        Kontakt: <a id="mailLink" href="#kontakt">E-Mail an DB9LG senden</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const SOURCES = [
+      { label: 'WSPR 1h DL', url: './data/online/wspr_1h_DL.json' },
+      { label: '3Y0L WSPR', url: './data/online/wspr_3y0l.json' },
+      { label: 'DK0WCY', url: './data/online/dk0wcy.json' },
+      { label: 'MUF3K Global', url: './data/online/muf3k-global.json' },
+      { label: 'MUF3K Juliusruh', url: './data/online/muf3k-juliusruh_1M.json' }
+    ];
+
+    const SLIDES = [
+      {
+        title: 'Europa (+2000 km) – MUFD-Übersicht',
+        desc: 'Regionale IDW-Auswertung aus Ionosonden-Messwerten mit Fokus auf Kurzstrecken- und Mittelstrecken-Ausbreitung.',
+        img: './data/maps/muf3k_europe.png',
+        source: './data/online/muf3k-global.json'
+      },
+      {
+        title: 'Welt – MUFD-Übersicht (IDW)',
+        desc: 'Globale Interpolation als Grundlage für den Europa-Ausschnitt und interkontinentale Bandöffnungen.',
+        img: './data/maps/muf3k_world.png',
+        source: './data/online/muf3k-global.json'
+      },
+      {
+        title: 'WSPR DL – Auswertung',
+        desc: 'Aktuelle Empfangs- und Ausbreitungsübersicht rund um Deutschland.',
+        img: './data/maps/wspr_dl.png',
+        source: './data/online/wspr_1h_DL.json'
+      },
+      {
+        title: 'MUF Global / Übersicht',
+        desc: 'Ergänzende Gesamtansicht der aktuellen Ausbreitungsbedingungen.',
+        img: './data/maps/muf_global.png',
+        source: './data/online/dk0wcy.json'
+      }
+    ];
+
+    const MAP_CANDIDATES = [
+      './data/maps/muf3k_europe.png',
+      './data/maps/muf3k_world.png',
+      './data/maps/wspr_dl.png',
+      './data/maps/muf_global.png',
+      './data/maps/overview.png'
+    ];
+
+    const cache = new Map();
+    let slideIndex = 0;
+    let isPlaying = true;
+    let elapsedMs = 0;
+    let lastTick = performance.now();
+
+    function extractTimestamp(data) {
+      if (!data || typeof data !== 'object') return null;
+      for (const k of ['generated_at', 'timestamp', 'updated_at', 'utc', 'time']) {
+        if (data[k]) return String(data[k]);
+      }
+      return null;
+    }
+
+    async function fetchJson(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      return { json: JSON.parse(text), bytes: new Blob([text]).size, text };
+    }
+
+    async function renderStatusCards() {
+      const container = document.getElementById('statusCards');
+      container.innerHTML = '';
+
+      for (const src of SOURCES) {
+        const card = document.createElement('div');
+        card.className = 'status-card';
+        try {
+          const { json, bytes, text } = await fetchJson(src.url);
+          cache.set(src.url, { json, bytes, text, error: null });
+          const ts = extractTimestamp(json);
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${src.label}</strong>
+              <span class="badge ok">OK</span>
+            </div>
+            <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
+            <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
+          `;
+        } catch (err) {
+          cache.set(src.url, { json: null, bytes: 0, text: '', error: err.message });
+         card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${src.label}</strong>
+            <span class="badge ok">OK</span>
+          </div>
+          <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
+          <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
+          ${formatBucketSummary(json)}
+        `;
+        }
+        container.appendChild(card);
+      }
+    }
+
+    function renderInspector() {
+      const url = document.getElementById('sourceSelect').value;
+      const query = document.getElementById('filterInput').value.trim().toLowerCase();
+      const out = document.getElementById('jsonOutput');
+      const meta = document.getElementById('metaInfo');
+      const entry = cache.get(url);
+
+      if (!entry) {
+        out.textContent = 'Noch nicht geladen.';
+        meta.textContent = '';
+        return;
+      }
+      if (entry.error) {
+        out.textContent = `Quelle nicht verfügbar (${url}): ${entry.error}`;
+        meta.textContent = '';
+        return;
+      }
+
+      let formatted = JSON.stringify(entry.json, null, 2);
+      if (query) {
+        const lines = formatted.split('\n').filter(line => line.toLowerCase().includes(query));
+        formatted = lines.length ? lines.join('\n') : 'Keine Treffer für den Filter.';
+      }
+      if (formatted.length > 120000) {
+        formatted = formatted.slice(0, 120000) + '\n\n... (gekürzt für Browser-Ansicht)';
+      }
+
+      out.textContent = formatted;
+      meta.textContent = `${(entry.bytes / 1024).toFixed(1)} KB`;
+    }
+
+    async function renderMaps() {
+      const container = document.getElementById('mapsContainer');
+      const found = [];
+
+      for (const path of MAP_CANDIDATES) {
+        try {
+          const res = await fetch(`${path}?t=${Date.now()}`, { method: 'HEAD' });
+          if (res.ok) found.push(path);
+        } catch (_) {}
+      }
+
+      if (!found.length) {
+        container.innerHTML = '<div class="muted">Keine PNGs unter den Standardpfaden gefunden (bei Bedarf <code>MAP_CANDIDATES</code> anpassen).</div>';
+        return;
+      }
+
+      container.innerHTML = found.map(p => `
+        <figure>
+          <img src="${p}?t=${Date.now()}" alt="${p}" loading="lazy" />
+          <figcaption><span>${p}</span><a href="${p}" target="_blank" rel="noopener">Vollbild</a></figcaption>
+        </figure>
+      `).join('');
+    }
+
+    function renderSlide(idx) {
+      slideIndex = (idx + SLIDES.length) % SLIDES.length;
+      elapsedMs = 0;
+      const slide = SLIDES[slideIndex];
+
+      document.getElementById('stageCounter').textContent = `Auswertung ${slideIndex + 1} / ${SLIDES.length}`;
+      document.getElementById('stageTitle').textContent = slide.title;
+      document.getElementById('stageDesc').textContent = slide.desc;
+      document.getElementById('stageOpenLink').href = slide.img;
+
+      const media = document.getElementById('stageMedia');
+      media.innerHTML = `<img src="${slide.img}?t=${Date.now()}" alt="${slide.title}" />`;
+      const img = media.querySelector('img');
+      img.addEventListener('error', () => {
+        media.innerHTML = `<div class="muted" style="padding:1.5rem;text-align:center;">Vorschau nicht gefunden: <code>${slide.img}</code></div>`;
+      }, { once: true });
+
+      document.querySelectorAll('.dot-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === slideIndex);
+      });
+    }
+
+    function initDots() {
+      const dots = document.getElementById('slideDots');
+      dots.innerHTML = SLIDES.map((s, i) =>
+        `<button class="dot-btn ${i === 0 ? 'active' : ''}" type="button" data-dot="${i}">${s.title.split('–')[0].trim()}</button>`
+      ).join('');
+      dots.querySelectorAll('.dot-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderSlide(Number(btn.dataset.dot)));
+      });
+    }
+
+    function tickRotator(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+      const interval = Number(document.getElementById('intervalSelect').value) || 8000;
+
+      if (isPlaying) {
+        elapsedMs += dt;
+        if (elapsedMs >= interval) {
+          renderSlide(slideIndex + 1);
+        }
+      }
+      document.getElementById('progressBar').style.width = `${Math.min(100, (elapsedMs / interval) * 100)}%`;
+      requestAnimationFrame(tickRotator);
+    }
+
+    function extractTimestamp(data) {
+      if (!data || typeof data !== 'object') return null;
+      for (const k of [
+        'updated_at_utc',
+        'generated_at_utc',
+        'generated_at',
+        'timestamp',
+        'updated_at',
+        'utc',
+        'time'
+      ]) {
+        if (data[k]) return String(data[k]);
+      }
+      return null;
+    }
+    
+    function formatBucketSummary(json) {
+      const b = json && typeof json === 'object' ? json.buckets : null;
+      if (!b || typeof b !== 'object') return '';
+      const r = (k) => (b[k] && typeof b[k].rows === 'number' ? b[k].rows : 0);
+      return `
+        <div class="muted" style="margin-top:0.25rem;">
+          3Y0L→DL: ${r('3y0l_in_dl')} · Peers→DL: ${r('sector_peers_in_dl')} · DL→3Y0L: ${r('dl_at_3y0l')} · DL→Peers: ${r('dl_to_sector_peers')}
+        </div>
+      `;
+    }
+    
+    async function renderStatusCards() {
+      const container = document.getElementById('statusCards');
+      if (!container) return;
+      container.innerHTML = '';
+    
+      for (const src of SOURCES) {
+        const card = document.createElement('div');
+        card.className = 'status-card';
+        try {
+          const { json, bytes, text } = await fetchJson(src.url);
+          cache.set(src.url, { json, bytes, text, error: null });
+          const ts = extractTimestamp(json);
+          const bucketHtml = typeof formatBucketSummary === 'function' ? formatBucketSummary(json) : '';
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${src.label}</strong>
+              <span class="badge ok">OK</span>
+            </div>
+            <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
+            <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
+            ${bucketHtml}
+          `;
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          cache.set(src.url, { json: null, bytes: 0, text: '', error: msg });
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${src.label}</strong>
+              <span class="badge err">Fehlt / Fehler</span>
+            </div>
+            <div class="muted" style="margin-top:0.35rem;">${msg}</div>
+          `;
+        }
+        container.appendChild(card);
+      }
+    }
+ 
+    document.getElementById('toggleNavBtn').addEventListener('click', () => {
+      const shell = document.getElementById('shell');
+      const collapsed = shell.classList.toggle('nav-collapsed');
+      document.getElementById('toggleNavBtn').setAttribute('aria-expanded', String(!collapsed));
+    });
+
+    document.getElementById('prevSlideBtn').addEventListener('click', () => renderSlide(slideIndex - 1));
+    document.getElementById('nextSlideBtn').addEventListener('click', () => renderSlide(slideIndex + 1));
+    document.getElementById('togglePlayBtn').addEventListener('click', (e) => {
+      isPlaying = !isPlaying;
+      e.target.textContent = isPlaying ? 'Pause' : 'Start';
+    });
+
+    document.getElementById('stageInspectBtn').addEventListener('click', () => {
+      const slide = SLIDES[slideIndex];
+      if (slide.source) {
+        document.getElementById('sourceSelect').value = slide.source;
+        renderInspector();
+      }
+      document.getElementById('inspektor').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('[data-select-source]').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('sourceSelect').value = link.dataset.selectSource;
+        renderInspector();
+      });
+    });
+
+    document.querySelectorAll('[data-slide]').forEach(link => {
+      link.addEventListener('click', () => renderSlide(Number(link.dataset.slide)));
+    });
+
+    async function init() {
+      await Promise.all([renderStatusCards(), renderMaps()]);
+      renderInspector();
+    }
+
+    document.getElementById('reloadBtn').addEventListener('click', init);
+    document.getElementById('sourceSelect').addEventListener('change', renderInspector);
+    document.getElementById('filterInput').addEventListener('input', renderInspector);
+
+    document.getElementById('mailLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      const user = ['d', 'b', '9', 'l', 'g'].join('');
+      const host = ['d', 'a', 'r', 'c', '.', 'd', 'e'].join('');
+      const at = String.fromCharCode(64);
+      const subject = encodeURIComponent('HF Propagation Dashboard');
+      window.location.href = `mailto:${user}${at}${host}?subject=${subject}`;
+    });
+
+    initDots();
+    renderSlide(0);
+    requestAnimationFrame(tickRotator);
+    init();
+  </script>
+</body>
+</html>

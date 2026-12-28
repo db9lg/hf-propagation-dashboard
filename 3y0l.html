@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3Y0L Peter I Island · HF-Propagation · Propagation Dashboard</title>
+  <style>
+    :root {
+      --darc-blue: #004687;
+      --darc-blue-dark: #00315e;
+      --darc-blue-soft: #e6eff8;
+      --solar-amber: #d97706;
+      --solar-gold: #f59e0b;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 49, 94, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    section[id] { scroll-margin-top: 6.25rem; }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--darc-blue-dark) 0%, var(--darc-blue) 65%, #0a5ca8 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--solar-gold);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: #dbeafe;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .hamgroup-pill {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      background: #fff;
+      color: var(--darc-blue-dark);
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--darc-blue-soft); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-primary {
+      background: var(--darc-blue);
+      color: #fff;
+      border-color: var(--darc-blue);
+    }
+    .btn-primary:hover { background: var(--darc-blue-dark); }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .shell.nav-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .shell.nav-collapsed .sidebar { display: none; }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 0.9rem;
+      position: sticky;
+      top: 4.9rem;
+    }
+    .sidebar-heading {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+    details.nav-group {
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: var(--surface-2);
+      margin-bottom: 0.55rem;
+      overflow: hidden;
+    }
+    details.nav-group summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.6rem 0.75rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--darc-blue-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.nav-group summary::-webkit-details-marker { display: none; }
+    details.nav-group summary::after { content: "+"; font-weight: 700; color: var(--solar-amber); }
+    details.nav-group[open] summary::after { content: "−"; }
+    .nav-links { display: grid; padding: 0.25rem 0.5rem 0.55rem; gap: 0.2rem; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--darc-blue-soft);
+      color: var(--darc-blue-dark);
+      font-weight: 600;
+    }
+
+    main { display: grid; gap: 1.25rem; min-width: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+    }
+    .page-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .dx-tag {
+      display: inline-block;
+      background: var(--darc-blue);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--darc-blue);
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+    }
+    .kpi-box strong { display: block; color: var(--darc-blue-dark); font-size: 0.92rem; margin-bottom: 0.25rem; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      color: var(--darc-blue-dark);
+      font-size: 1.08rem;
+    }
+
+    .window-tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem;
+    }
+    .window-tab {
+      border: 0;
+      background: transparent;
+      color: var(--darc-blue-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .window-tab.active {
+      background: var(--darc-blue);
+      color: #fff;
+    }
+
+    .wspr-figure {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.65rem;
+    }
+    .wspr-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .wspr-caption {
+      margin-top: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .statusbar {
+      background: var(--darc-blue-dark);
+      color: #dbeafe;
+      border-top: 3px solid var(--solar-gold);
+      margin-top: 1.5rem;
+      font-size: 0.84rem;
+    }
+    .statusbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .statusbar a {
+      color: #fef3c7;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(254, 243, 199, 0.55);
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .shell, .shell.nav-collapsed { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    details.spots-accordion {
+      margin-top: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    details.spots-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.72rem 0.95rem;
+      font-weight: 700;
+      color: var(--darc-blue-dark);
+      background: var(--darc-blue-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      user-select: none;
+    }
+    details.spots-accordion > summary::-webkit-details-marker { display: none; }
+    details.spots-accordion > summary::after {
+      content: "▾";
+      font-size: 1rem;
+      transition: transform 0.15s ease;
+    }
+    details.spots-accordion[open] > summary::after {
+      transform: rotate(180deg);
+    }
+    .spots-body { padding: 0.85rem; display: grid; gap: 0.85rem; }
+
+    .bucket-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    
+    .bucket-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--darc-blue-dark);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bucket-tab.active {
+      background: var(--darc-blue);
+      color: #fff;
+      border-color: var(--darc-blue);
+    }
+
+    .bucket-section {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .bucket-section-head {
+      padding: 0.55rem 0.8rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--darc-blue-dark);
+    }
+    .table-wrap { overflow-x: auto; max-height: 360px; }
+    table.spots-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    table.spots-table th,
+    table.spots-table td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.spots-table th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      z-index: 1;
+    }
+    .spots-empty {
+      padding: 0.75rem 0.85rem;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .tx-badge {
+      display: inline-block;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .tx-badge-dx {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    .tx-badge-dl {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .tx-badge-call {
+      background: #e6eff8;
+      color: var(--darc-blue-dark);
+      border-color: #bfdbfe;
+    }
+    .tx-badge-check {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div>
+          <h1 class="brand-title">Propagation Dashboard</h1>
+          <div class="brand-sub">
+            <span class="hamgroup-pill">HAMgroup: Propagation and Solar Cycle 25+</span>
+            <span>Live-JSONs &amp; Ionosonden-Karten</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="./index.html">← Zurück zur Startseite</a>
+        <button id="reload3y0lBtn" class="btn btn-ghost" type="button">Neu laden</button>
+        <button id="toggleNavBtn" class="btn btn-ghost" type="button" aria-expanded="true">Menü</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="shell">
+    <aside class="sidebar" aria-label="Auswertungsmenü">
+      <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
+
+      <details class="nav-group" open>
+        <summary>Start &amp; Überblick</summary>
+        <div class="nav-links">
+          <a href="./index.html">Startseite / Übersicht <span>←</span></a>
+          <a href="./index.html#rotator">Standard-Rotator <span>→</span></a>
+          <a href="./index.html#status">Live-Quellen (JSON) <span>→</span></a>
+        </div>
+      </details>
+
+      <details class="nav-group" open>
+        <summary>DXpeditionen</summary>
+        <div class="nav-links">
+          <a class="active" href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>HF</span></a>
+          <a href="#pfad">Pfad &amp; Bänder <span>#</span></a>
+          <a href="#wspr-3y0l-map">WSPR-Pfade (3Y0L) <span>PNG</span></a>
+        </div>
+      </details>
+
+      <details class="nav-group">
+        <summary>MUFD &amp; Ionosonden</summary>
+        <div class="nav-links">
+          <a href="./index.html#karten">Alle Kartenansichten <span>→</span></a>
+          <a href="./index.html#inspektor">Daten-Inspektor <span>→</span></a>
+        </div>
+      </details>
+    </aside>
+
+    <main>
+      <section class="card" id="uebersicht">
+        <div class="page-bar">
+          <div>
+            <span class="dx-tag">Unterseite · HF-Propagation</span>
+            <h2 style="margin:0;color:var(--darc-blue-dark);font-size:1.25rem;">
+              3Y0L Peter I Island (Ende Jan 2027)
+            </h2>
+            <div class="muted">
+              Geplante Abfahrt: 22.01.2027 · QRV ab Ende Januar · Lagebild aus Sicht von DL / Europa
+            </div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a class="btn" href="./index.html">← Zurück zur Startseite</a>
+            <a class="btn btn-primary" href="https://3y0l.com/" target="_blank" rel="noopener">3Y0L Info ↗</a>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="pfad">
+          <div class="kpi-box">
+            <strong>Geometrie &amp; Polar-Nähe</strong>
+            <span class="muted">~68,8° S / 90,6° W · Sehr langer, empfindlicher Pfad; schon moderate Störungen dämpfen stark.</span>
+          </div>
+          <div class="kpi-box">
+            <strong>High Bands (20m / 17m / 15m)</strong>
+            <span class="muted">Hauptfenster bei ruhigem Feld (Kp &lt; 3) und tragfähiger MUF entlang der Terminator-Zone.</span>
+          </div>
+          <div class="kpi-box">
+            <strong>Low Bands &amp; Betriebsarten</strong>
+            <span class="muted">Auf 30m/40m/80m stark absorptionsanfällig; FT8/SuperFox und Greyline-Übergänge priorisieren.</span>
+          </div>
+          <div class="kpi-box">
+            <strong>Live-Gegenprobe</strong>
+            <span class="muted" id="liveJsonHint">Prüfe <code>./data/online/muf3k-global.json</code>...</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="wspr-3y0l-map">
+        <div class="section-head">
+          <div>
+            <h2>WSPR-Auswertung: 3Y0L &amp; Sektor-Peers ↔ DL</h2>
+            <div class="muted" id="y30lMeta">Lade <code>./data/online/wspr_3y0l.json</code>...</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <div class="window-tabs" role="tablist" aria-label="WSPR-Zeitfenster">
+              <button class="window-tab active" type="button" role="tab" aria-selected="true" data-window="1h">1h</button>
+              <button class="window-tab" type="button" role="tab" aria-selected="false" data-window="24h">24h</button>
+            </div>
+            <a class="btn" id="wspr3y0lFullLink" href="./data/maps/wspr_3y0l_map.png" target="_blank" rel="noopener">
+              Vollbild öffnen ↗
+            </a>
+          </div>
+        </div>
+
+        <figure class="wspr-figure">
+          <img
+            id="wspr3y0lMapImg"
+            src="./data/maps/wspr_3y0l_map.png"
+            alt="WSPR-Pfade 3Y0L und Sektor-Peers nach Deutschland"
+            loading="lazy"
+          />
+          <figcaption class="wspr-caption">
+            <span id="wspr3y0lCaptionSource"><code>./data/maps/wspr_3y0l_map.png</code> · Bandfarben aus <code>config/config.yaml</code> · Sterne: DL &amp; 3Y0L</span>
+            <span id="y30lImgStatus">Bereit</span>
+          </figcaption>
+        </figure>
+
+        <details class="spots-accordion" id="wspr3y0lSpotsAccordion">
+          <summary>
+            <span id="spotsAccordionTitle">Spot-Tabelle (1h · nach unten aufklappbar · 4 WSPR-Bereiche getrennt)</span>
+            <span class="muted" id="spotsTotalBadge">0 Spots</span>
+          </summary>
+
+          <div class="spots-body">
+            <div class="bucket-tabs" role="tablist" aria-label="WSPR-Bereiche">
+              <button class="bucket-tab active" type="button" data-bucket="all">Alle 4 Bereiche</button>
+              <button class="bucket-tab" type="button" data-bucket="3y0l_in_dl">3Y0L → DL</button>
+              <button class="bucket-tab" type="button" data-bucket="sector_peers_in_dl">Peers → DL</button>
+              <button class="bucket-tab" type="button" data-bucket="dl_at_3y0l">DL → 3Y0L</button>
+              <button class="bucket-tab" type="button" data-bucket="dl_to_sector_peers">DL → Peers</button>
+            </div>
+
+            <div id="wspr3y0lBucketsContainer"></div>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <div class="statusbar-inner">
+      <span>
+        Hinweis: Dies ist <strong>keine offizielle Seite des DARC e.V.</strong>, sondern ein privates Projekt, inspiriert von der HAMgroup „Propagation and Solar Cycle 25+“.
+      </span>
+      <span>
+        Kontakt: <a id="mailLink" href="#kontakt">E-Mail an DB9LG senden</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const WINDOW_SOURCES = {
+      '1h': {
+        label: '1h',
+        json: './data/online/wspr_3y0l.json',
+        map: './data/maps/wspr_3y0l_map.png'
+      },
+      '24h': {
+        label: '24h',
+        json: './data/online/wspr_3y0l_24h.json',
+        map: './data/maps/wspr_3y0l_24h_map.png'
+      }
+    };
+
+    const BUCKET_META = [
+      { key: '3y0l_in_dl', label: '3Y0L → DL (3y0l_in_dl)' },
+      { key: 'sector_peers_in_dl', label: 'Sektor-Peers → DL (sector_peers_in_dl)' },
+      { key: 'dl_at_3y0l', label: 'DL → 3Y0L (dl_at_3y0l)' },
+      { key: 'dl_to_sector_peers', label: 'DL → Sektor-Peers (dl_to_sector_peers)' }
+    ];
+
+    let activeWindow = '1h';
+    let activeBucketFilter = 'all';
+    let lastBucketsData = {};
+
+    function extractRows(bucketObj) {
+      if (!bucketObj) return [];
+      if (Array.isArray(bucketObj.data)) return bucketObj.data;
+      if (Array.isArray(bucketObj.items)) return bucketObj.items;
+      if (Array.isArray(bucketObj.spots)) return bucketObj.spots;
+      return [];
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function classifyTxCall(txSign) {
+      const call = String(txSign || '').trim().toUpperCase();
+      if (!call) {
+        return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Kein Rufzeichen vorhanden' };
+      }
+      if (/^3Y0[A-Z0-9/]*$/.test(call)) {
+        return { label: '3Y0L DX', cls: 'tx-badge-dx', title: '3Y0L-Zielrufzeichen' };
+      }
+      if (/^D[A-R][0-9][A-Z0-9/]*$/.test(call)) {
+        return { label: 'DL-Sender', cls: 'tx-badge-dl', title: 'Klassisches DL-Rufzeichen' };
+      }
+
+      // Typische WSPR-Telemetry- / Ballon- / Artefakt-Muster zuerst abfangen
+      const isSuspectWsprId =
+        /^(?:0[A-Z]|1[A-Z]|Q[0-9]{2}|[0-9]{3})[0-9A-Z]{3,}/.test(call) ||
+        /^[0-9][A-Z][0-9][A-Z]{3}$/.test(call) && !/^(?:3Y|9A|9H|9K|9M|9N|9Q|9V|9W|9X|9Y|9Z|4U|4X|4Z|5B|5H|5R|5T|5W|5X|5Z|7P|7Q|8P|8Q|8R)/.test(call);
+
+      if (isSuspectWsprId) {
+        return {
+          label: 'TX-ID prüfen',
+          cls: 'tx-badge-check',
+          title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt'
+        };
+      }
+
+      const looksStandardCall =
+        /^(?:[A-Z]{1,2}|[0-9][A-Z])[0-9]{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/.test(call);
+
+      if (looksStandardCall) {
+        return { label: 'Call OK', cls: 'tx-badge-call', title: 'Plausibles Rufzeichenformat' };
+      }
+
+      return {
+        label: 'TX-ID prüfen',
+        cls: 'tx-badge-check',
+        title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt'
+      };
+    }
+
+    function renderBucketTables(buckets) {
+      const container = document.getElementById('wspr3y0lBucketsContainer');
+      const badge = document.getElementById('spotsTotalBadge');
+      if (!container) return;
+
+      const sections = BUCKET_META
+        .filter(({ key }) => activeBucketFilter === 'all' || activeBucketFilter === key)
+        .map(({ key, label }) => {
+          const b = buckets[key] || {};
+          const rows = extractRows(b);
+          const count = typeof b.rows === 'number' ? b.rows : rows.length;
+
+          if (!rows.length) {
+            return `
+              <section class="bucket-section">
+                <div class="bucket-section-head">
+                  <span>${escapeHtml(label)}</span>
+                  <span>0 Spots</span>
+                </div>
+                <div class="spots-empty">Keine Spots in diesem Bereich vorhanden.</div>
+              </section>
+            `;
+          }
+
+          const bodyHtml = rows.map((r) => {
+            const tx = r.tx_sign ?? '';
+            const txInfo = classifyTxCall(tx);
+            return `
+            <tr>
+              <td>${escapeHtml(r.time ?? r.timestamp ?? '')}</td>
+              <td>${escapeHtml(r.band ?? r.band_name ?? '')}</td>
+              <td>${escapeHtml(tx)}</td>
+              <td><span class="tx-badge ${txInfo.cls}" title="${escapeHtml(txInfo.title)}">${escapeHtml(txInfo.label)}</span></td>
+              <td>${escapeHtml(r.rx_sign ?? '')}</td>
+              <td>${escapeHtml(r.snr ?? '')}</td>
+              <td>${escapeHtml(r.tx_lat != null && r.tx_lon != null ? `${Number(r.tx_lat).toFixed(1)}, ${Number(r.tx_lon).toFixed(1)}` : '')}</td>
+              <td>${escapeHtml(r.rx_lat != null && r.rx_lon != null ? `${Number(r.rx_lat).toFixed(1)}, ${Number(r.rx_lon).toFixed(1)}` : '')}</td>
+            </tr>
+          `;
+          }).join('');
+
+          return `
+            <section class="bucket-section">
+              <div class="bucket-section-head">
+                <span>${escapeHtml(label)}</span>
+                <span>${count} Spots</span>
+              </div>
+              <div class="table-wrap">
+                <table class="spots-table">
+                  <thead>
+                    <tr>
+                      <th>Zeit (UTC)</th>
+                      <th>Band</th>
+                      <th>TX</th>
+                      <th>Typ</th>
+                      <th>RX</th>
+                      <th>SNR (dB)</th>
+                      <th>TX Lat/Lon</th>
+                      <th>RX Lat/Lon</th>
+                    </tr>
+                  </thead>
+                  <tbody>${bodyHtml}</tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        });
+
+      container.innerHTML = sections.join('');
+      if (badge) {
+        const allSum = BUCKET_META.reduce((acc, { key }) => {
+          const b = buckets[key] || {};
+          const rows = extractRows(b);
+          return acc + (typeof b.rows === 'number' ? b.rows : rows.length);
+        }, 0);
+        badge.textContent = `${allSum} Spots gesamt`;
+      }
+    }
+
+    document.querySelectorAll('.bucket-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBucketFilter = btn.dataset.bucket || 'all';
+        document.querySelectorAll('.bucket-tab').forEach((b) => b.classList.toggle('active', b === btn));
+        renderBucketTables(lastBucketsData);
+      });
+    });
+
+    document.querySelectorAll('.window-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextWindow = btn.dataset.window;
+        if (!nextWindow || !WINDOW_SOURCES[nextWindow]) return;
+        activeWindow = nextWindow;
+        document.querySelectorAll('.window-tab').forEach((b) => {
+          const isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-selected', String(isActive));
+        });
+        refresh3y0lView();
+      });
+    });
+
+    document.getElementById('toggleNavBtn').addEventListener('click', () => {
+      const shell = document.getElementById('shell');
+      const collapsed = shell.classList.toggle('nav-collapsed');
+      document.getElementById('toggleNavBtn').setAttribute('aria-expanded', String(!collapsed));
+    });
+
+    document.getElementById('mailLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      const user = ['d', 'b', '9', 'l', 'g'].join('');
+      const host = ['d', 'a', 'r', 'c', '.', 'd', 'e'].join('');
+      const at = String.fromCharCode(64);
+      const subject = encodeURIComponent('HF Propagation Dashboard – 3Y0L');
+      window.location.href = `mailto:${user}${at}${host}?subject=${subject}`;
+    });
+
+    async function loadMufHint() {
+      const el = document.getElementById('liveJsonHint');
+      try {
+        const res = await fetch(`./data/online/muf3k-global.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const kb = (new Blob([text]).size / 1024).toFixed(1);
+        el.innerHTML = `<code>muf3k-global.json</code> verfügbar (${kb} KB) – im <a href="./index.html#inspektor">Inspektor</a> prüfbar.`;
+      } catch (err) {
+        el.innerHTML = `<code>muf3k-global.json</code> aktuell nicht ladbar (${err.message}).`;
+      }
+    }
+
+    async function refresh3y0lView() {
+      const src = WINDOW_SOURCES[activeWindow] || WINDOW_SOURCES['1h'];
+      const t = Date.now();
+      const img = document.getElementById('wspr3y0lMapImg');
+      const link = document.getElementById('wspr3y0lFullLink');
+      const meta = document.getElementById('y30lMeta');
+      const imgStatus = document.getElementById('y30lImgStatus');
+      const captionSrc = document.getElementById('wspr3y0lCaptionSource');
+      const accTitle = document.getElementById('spotsAccordionTitle');
+
+      if (captionSrc) {
+        captionSrc.innerHTML = `<code>${src.map}</code> · Bandfarben aus <code>config/config.yaml</code> · Sterne: DL &amp; 3Y0L`;
+      }
+      if (accTitle) {
+        accTitle.textContent = `Spot-Tabelle (${src.label} · nach unten aufklappbar · 4 WSPR-Bereiche getrennt)`;
+      }
+
+      if (img) {
+        imgStatus.textContent = `Lade ${src.label}-Karte...`;
+        img.onload = () => { imgStatus.textContent = `PNG aktuell (${src.label})`; };
+        img.onerror = () => { imgStatus.textContent = `${src.label}-PNG noch nicht vorhanden`; };
+        img.src = `${src.map}?t=${t}`;
+      }
+      if (link) link.href = `${src.map}?t=${t}`;
+
+      try {
+        const res = await fetch(`${src.json}?t=${t}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const b = data.buckets || {};
+        lastBucketsData = b;
+        renderBucketTables(b);
+
+        const r = (k) => (b[k] && typeof b[k].rows === 'number' ? b[k].rows : 0);
+        const ts = data.updated_at_utc || data.generated_at_utc || 'unbekannt';
+        meta.textContent =
+          `[${src.label}] Stand: ${ts} · 3Y0L→DL: ${r('3y0l_in_dl')} · Peers→DL: ${r('sector_peers_in_dl')} · ` +
+          `DL→3Y0L: ${r('dl_at_3y0l')} · DL→Peers: ${r('dl_to_sector_peers')}`;
+      } catch (err) {
+        lastBucketsData = {};
+        renderBucketTables({});
+        meta.textContent = `[${src.label}] JSON nicht verfügbar (${err.message})`;
+      }
+    }
+
+    document.getElementById('reload3y0lBtn')?.addEventListener('click', () => {
+      loadMufHint();
+      refresh3y0lView();
+    });
+
+    loadMufHint();
+    refresh3y0lView();
+  </script>
+</body>
+</html>
+```[cite: 3, 8, 10]
