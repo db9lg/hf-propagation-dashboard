@@ -133,13 +133,24 @@
     }
 
     .sidebar {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      position: sticky;
+      top: 4.9rem;
+      display: grid;
+      gap: 0.95rem;
+    }
+    .nav-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 0.9rem;
-      position: sticky;
-      top: 4.9rem;
+    }
+    .nav-card details.nav-group:last-child {
+      margin-bottom: 0;
     }
     .sidebar-heading {
       font-size: 0.78rem;
@@ -560,7 +571,6 @@
         </details>
       </section>
     </aside>
-
 
     <main>
       <section class="card" id="uebersicht">
