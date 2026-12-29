@@ -446,6 +446,50 @@
       color: #92400e;
       border-color: #fcd34d;
     }
+      .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    details.info-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    details.info-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.65rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--darc-blue-dark);
+      background: var(--darc-blue-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.info-card summary::-webkit-details-marker { display: none; }
+    details.info-card summary::after {
+      content: "+";
+      font-weight: 700;
+      color: var(--solar-amber);
+    }
+    details.info-card[open] summary::after { content: "−"; }
+    .info-card-body {
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .info-card-body ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
   </style>
 </head>
 <body>
@@ -487,6 +531,7 @@
           <a class="active" href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>HF</span></a>
           <a href="#pfad">Pfad &amp; Bänder <span>#</span></a>
           <a href="#wspr-3y0l-map">WSPR-Pfade (3Y0L) <span>PNG</span></a>
+          <a href="#peter1-infos">Peter I · Infos &amp; Historie <span>Info</span></a>
         </div>
       </details>
 
@@ -556,7 +601,7 @@
         </div>
       </section>
 
-      <section class="card" id="wspr-3y0l-map">
+      <section class="card" id="wspr-3y0l-map">        
         <div class="section-head">
           <div>
             <h2>WSPR-Auswertung: 3Y0L &amp; Sektor-Peers ↔ DL</h2>
@@ -605,6 +650,97 @@
           </div>
         </details>
       </section>
+
+      <section class="card" id="peter1-infos">
+        <div class="section-head">
+          <div>
+            <h2>Peter I Island – Hintergrund &amp; DXpeditions-Infos</h2>
+            <div class="muted">Geographie, Natur, Geschichte, Wetter, frühere Aktivitäten und HF-Bedingungen (aufklappbar)</div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <details class="info-card" open>
+            <summary>Geographie</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Lage:</strong> Unbewohnte Vulkaninsel im Südpolarmeer (Bellingshausensee), rund 450 km vor der Antarktis (~68° 50′ S, 90° 35′ W).</li>
+                <li><strong>Größe:</strong> Etwa 11 × 19 km (~156 km²), zu rund 95 % von Gletschereis bedeckt.</li>
+                <li><strong>Höchster Punkt:</strong> Lars-Christensen-Gipfel (~1.640 m).</li>
+                <li><strong>Zugang:</strong> Steile Eisklippen rundum; Landungen sind fast nur per Hubschrauber oder bei sehr ruhiger See (Sandefjordbukta) möglich.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card">
+            <summary>Flora</summary>
+            <div class="info-card-body">
+              <ul>
+                <li>Keine Bäume, Sträucher oder höheren Blütenpflanzen.</li>
+                <li>Lediglich an wenigen, im Südsommer kurzzeitig eisfreien Felswänden wachsen robuste <strong>Moose</strong> und <strong>Flechten</strong>.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card">
+            <summary>Fauna</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Seevögel:</strong> Kapsturmvögel, Schneesturmvögel, Skuas (Südpolar-Raubmöwen) und Antarktik-Seeschwalben.</li>
+                <li><strong>Pinguine:</strong> Gelegentlich Adélie- und Zügelpinguine im Küstenbereich.</li>
+                <li><strong>Meeressäuger:</strong> Weddell- und Krabbenfresserrobben, See-Elefanten sowie Zwerg- und Buckelwale.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card">
+            <summary>Geschichte</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>1821:</strong> Gesichtet von Fabian Gottlieb von Bellingshausen, benannt nach Zar Peter I.</li>
+                <li><strong>1929:</strong> Erste dokumentierte Landung durch Nils Larsen und Ola Olstad (<em>Norvegia</em>).</li>
+                <li><strong>1931 / 1961:</strong> Norwegische Souveränität; seit dem Antarktisvertrag sind Gebietsansprüche international eingefroren.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card">
+            <summary>Wetter &amp; Klima</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Südsommer (Jan/Feb):</strong> Meist zwischen −2 °C und +2 °C.</li>
+                <li><strong>Wind &amp; Sicht:</strong> Sehr wechselhaft, häufig Sturm, dichter Nebel und <em>Whiteout</em>.</li>
+                <li><strong>Eis &amp; See:</strong> Pack- und Treibeis sowie hohe Dünung können Flüge und Landungen tagelang stoppen.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card">
+            <summary>Vorherige Amateurfunk-DXpeditionen</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>3Y1EE (1987):</strong> Erste kleinere Aktivierung durch ein norwegisches Forscherteam.</li>
+                <li><strong>3Y5X (1994):</strong> Große DXpedition per Schiff und Hubschrauber (&gt; 60.000 QSOs).</li>
+                <li><strong>3Y0X (2006):</strong> Letzte große Aktivierung mit über 87.000 QSOs.</li>
+                <li><strong>3Y0L (Jan 2027):</strong> Rückkehr nach über 20 Jahren Pause.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card" open>
+            <summary>HF-Propagation (DL / Europa)</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Pfad:</strong> ~14.200–14.500 km, Short Path ca. SSW (205°–215°).</li>
+                <li><strong>Polarnähe:</strong> Schon moderate geomagnetische Unruhe (Kp ≥ 3–4) dämpft den Pfad spürbar.</li>
+                <li><strong>High Bands (20–12 m):</strong> Beste Fenster bei ruhigem Feld entlang der Greyline und am späten Nachmittag/Abend UTC.</li>
+                <li><strong>Low Bands &amp; Modes:</strong> Auf 30/40/80 m absorptionsanfällig; FT8 (inkl. SuperFox) und CW priorisieren.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
     </main>
   </div>
 
