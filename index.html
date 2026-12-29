@@ -143,13 +143,24 @@
     }
 
     .sidebar {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      position: sticky;
+      top: 4.9rem;
+      display: grid;
+      gap: 0.95rem;
+    }
+    .nav-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 0.9rem;
-      position: sticky;
-      top: 4.9rem;
+    }
+    .nav-card details.nav-group:last-child {
+      margin-bottom: 0;
     }
     .sidebar-heading {
       font-size: 0.78rem;
@@ -408,7 +419,7 @@
     }
 
     section[id] {
-      scroll-margin-top: 6.25rem; /* ca. 100px Platz unter der Topbar */
+      scroll-margin-top: 6.25rem;
     }
 
     @media (max-width: 720px) {
@@ -452,7 +463,6 @@
       color: #fff;
       border-bottom-color: #fff;
     }
-
   </style>
 </head>
 <body>
@@ -476,56 +486,56 @@
 
   <div class="shell" id="shell">
     <aside class="sidebar" aria-label="Auswertungsmenü">
-      <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
+      <section class="nav-card" aria-label="Start und Überblick">
+        <p class="sidebar-heading">Start &amp; Überblick</p>
 
-      <details class="nav-group" open>
-        <summary>Start &amp; Überblick</summary>
-        <div class="nav-links">
-          <a href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>Seite</span></a>
-          <a href="#rotator">Standard-Rotator <span>→</span></a>
-          <a href="#status">Live-Quellen (JSON) <span>→</span></a>
-          <a href="#karten">Alle Kartenansichten <span>→</span></a>
-        </div>
-      </details>
+        <details class="nav-group" open>
+          <summary>Start &amp; Überblick</summary>
+          <div class="nav-links">
+            <a href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>Seite</span></a>
+            <a href="#rotator">Standard-Rotator <span>→</span></a>
+            <a href="#status">Live-Quellen (JSON) <span>→</span></a>
+            <a href="#karten">Alle Kartenansichten <span>→</span></a>
+          </div>
+        </details>
+      </section>
 
-      <details class="nav-group" open>
-        <summary>MUFD &amp; Ionosonden</summary>
-        <div class="nav-links">
-          <a href="#karten" data-select-source="./data/online/muf3k-global.json">MUF3K Global <span>JSON</span></a>
-          <a href="#karten" data-select-source="./data/online/muf3k-juliusruh_1M.json">Juliusruh 1M <span>JSON</span></a>
-          <a href="#rotator" data-slide="0">Europa (+2000 km) <span>PNG</span></a>
-          <a href="#rotator" data-slide="1">Weltkarte IDW <span>PNG</span></a>
-        </div>
-      </details>
+      <section class="nav-card" aria-label="Auswertungen und Links">
+        <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
 
-      <details class="nav-group">
-        <summary>Baken &amp; WSPR</summary>
-        <div class="nav-links">
-          <a href="#inspektor" data-select-source="./data/online/wspr_1h_DL.json">WSPR 1h DL <span>JSON</span></a>
-          <a href="#inspektor" data-select-source="./data/online/dk0wcy.json">DK0WCY Beacon <span>JSON</span></a>
-          <a href="#inspektor" data-select-source="./data/online/wspr_3y0l.json">3Y0L WSPR <span>JSON</span></a>
-        </div>
-      </details>
+        <details class="nav-group" open>
+          <summary>MUFD &amp; Ionosonden</summary>
+          <div class="nav-links">
+            <a href="#karten" data-select-source="./data/online/muf3k-global.json">MUF3K Global <span>JSON</span></a>
+            <a href="#karten" data-select-source="./data/online/muf3k-juliusruh_1M.json">Juliusruh 1M <span>JSON</span></a>
+            <a href="#rotator" data-slide="0">Europa (+2000 km) <span>PNG</span></a>
+            <a href="#rotator" data-slide="1">Weltkarte IDW <span>PNG</span></a>
+          </div>
+        </details>
 
-      <details class="nav-group">
-        <summary>Solar Cycle 25+ Links</summary>
-        <div class="nav-links">
-          <a href="https://www.darc.de" target="_blank" rel="noopener">DARC Portal <span>↗</span></a>
-          <a href="http://dk0wcy.de/" target="_blank" rel="noopener">AURORA BEACON - D K Ø W C Y <span>↗</span></a>
-          <a href="https://www.darc.de/der-club/distrikte/f/ortsverbaende/46/hamgroups/hamgroup-propagation-and-solar-cycle-25/" target="_blank" rel="noopener">HAMgroup Propagation and Solar Cycle '25 <span>↗</span></a>
-          <a href="https://www.darc.de/der-club/hamgroups/" target="_blank" rel="noopener">HAMgroup's im DARC <span>↗</span></a>
-          <a href="#inspektor">Daten-Inspektor <span>#</span></a>
-        </div>
-      </details>
+        <details class="nav-group">
+          <summary>Baken &amp; WSPR</summary>
+          <div class="nav-links">
+            <a href="#inspektor" data-select-source="./data/online/wspr_1h_DL.json">WSPR 1h DL <span>JSON</span></a>
+            <a href="#inspektor" data-select-source="./data/online/dk0wcy.json">DK0WCY Beacon <span>JSON</span></a>
+            <a href="#inspektor" data-select-source="./data/online/wspr_3y0l.json">3Y0L WSPR <span>JSON</span></a>
+          </div>
+        </details>
+
+        <details class="nav-group">
+          <summary>Solar Cycle 25+ Links</summary>
+          <div class="nav-links">
+            <a href="https://www.darc.de" target="_blank" rel="noopener">DARC Portal <span>↗</span></a>
+            <a href="http://dk0wcy.de/" target="_blank" rel="noopener">AURORA BEACON - D K Ø W C Y <span>↗</span></a>
+            <a href="https://www.darc.de/der-club/distrikte/f/ortsverbaende/46/hamgroups/hamgroup-propagation-and-solar-cycle-25/" target="_blank" rel="noopener">HAMgroup Propagation and Solar Cycle '25 <span>↗</span></a>
+            <a href="https://www.darc.de/der-club/hamgroups/" target="_blank" rel="noopener">HAMgroup's im DARC <span>↗</span></a>
+            <a href="#inspektor">Daten-Inspektor <span>#</span></a>
+          </div>
+        </details>
+      </section>
     </aside>
 
-    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- "main"                                                                                                                                                                                                           -->
-    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
     <main>
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- DXpeditionblock : für 3Y0L                                                                                                                                                                                        -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" style="border-left:4px solid var(--solar-gold);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;">
         <div>
           <div class="muted" style="font-weight:700;color:var(--darc-blue-dark);">DXpedition · HF-Lagebild</div>
@@ -535,9 +545,6 @@
         <a class="btn btn-primary" style="text-decoration:none;" href="./3y0l.html">Zur 3Y0L-Seite →</a>
       </section>
 
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- Hinweisblock : es wird nur am Bereich für 3YoL geasrbeitet                                                                                                                                                        -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" id="wip-notice" style="border-left:4px solid var(--solar-amber);background:#fffbeb;">
         <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:space-between;align-items:center;">
           <div>
@@ -552,9 +559,6 @@
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- Alternierender Rotator für Standard-Auswertungen                                                                                                                                                                  -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" id="rotator">
         <div class="rotator-head">
           <h2>Standard-Auswertungen (alternierend)</h2>
@@ -570,9 +574,6 @@
           </div>
         </div>
 
-        <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-        <!-- "stage"                                                                                                                                                                                                           -->
-        <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
         <div class="stage">
           <div class="stage-media" id="stageMedia"></div>
           <div class="stage-meta">
@@ -590,17 +591,11 @@
         <div class="dots" id="slideDots"></div>
       </section>
 
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- Live-Status der JSON-Quellen                                                                                                                                                                                      -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" id="status">
         <h2 class="section-title">Live-Quellen (Artifacts)</h2>
         <div class="status-grid" id="statusCards"></div>
       </section>
 
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- Wichtige Standard-Auswertungen                                                                                                                                                                                    -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" id="karten">
         <h2 class="section-title">
           <span>Karten &amp; PNG-Auswertungen</span>
@@ -611,9 +606,6 @@
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-      <!-- Daten-Inspektor                                                                                                                                                                                                   -->
-      <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
       <section class="card" id="inspektor">
         <h2 class="section-title">Daten-Inspektor (Filter &amp; Rohansicht)</h2>
         <div class="controls">
@@ -630,10 +622,6 @@
         <pre id="jsonOutput">Lade Daten...</pre>
       </section>
     </main>
-    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- ENDE "main"                                                                                                                                                                                                           -->
-    <!-- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-
   </div>
 
   <footer class="statusbar">
@@ -702,10 +690,29 @@
 
     function extractTimestamp(data) {
       if (!data || typeof data !== 'object') return null;
-      for (const k of ['generated_at', 'timestamp', 'updated_at', 'utc', 'time']) {
+      for (const k of [
+        'updated_at_utc',
+        'generated_at_utc',
+        'generated_at',
+        'timestamp',
+        'updated_at',
+        'utc',
+        'time'
+      ]) {
         if (data[k]) return String(data[k]);
       }
       return null;
+    }
+
+    function formatBucketSummary(json) {
+      const b = json && typeof json === 'object' ? json.buckets : null;
+      if (!b || typeof b !== 'object') return '';
+      const r = (k) => (b[k] && typeof b[k].rows === 'number' ? b[k].rows : 0);
+      return `
+        <div class="muted" style="margin-top:0.25rem;">
+          3Y0L→DL: ${r('3y0l_in_dl')} · Peers→DL: ${r('sector_peers_in_dl')} · DL→3Y0L: ${r('dl_at_3y0l')} · DL→Peers: ${r('dl_to_sector_peers')}
+        </div>
+      `;
     }
 
     async function fetchJson(url) {
@@ -718,6 +725,7 @@
 
     async function renderStatusCards() {
       const container = document.getElementById('statusCards');
+      if (!container) return;
       container.innerHTML = '';
 
       for (const src of SOURCES) {
@@ -727,6 +735,7 @@
           const { json, bytes, text } = await fetchJson(src.url);
           cache.set(src.url, { json, bytes, text, error: null });
           const ts = extractTimestamp(json);
+          const bucketHtml = formatBucketSummary(json);
           card.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong>${src.label}</strong>
@@ -734,18 +743,18 @@
             </div>
             <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
             <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
+            ${bucketHtml}
           `;
         } catch (err) {
-          cache.set(src.url, { json: null, bytes: 0, text: '', error: err.message });
-         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${src.label}</strong>
-            <span class="badge ok">OK</span>
-          </div>
-          <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
-          <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
-          ${formatBucketSummary(json)}
-        `;
+          const msg = err && err.message ? err.message : String(err);
+          cache.set(src.url, { json: null, bytes: 0, text: '', error: msg });
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${src.label}</strong>
+              <span class="badge err">Fehlt / Fehler</span>
+            </div>
+            <div class="muted" style="margin-top:0.35rem;">${msg}</div>
+          `;
         }
         container.appendChild(card);
       }
@@ -853,70 +862,6 @@
       requestAnimationFrame(tickRotator);
     }
 
-    function extractTimestamp(data) {
-      if (!data || typeof data !== 'object') return null;
-      for (const k of [
-        'updated_at_utc',
-        'generated_at_utc',
-        'generated_at',
-        'timestamp',
-        'updated_at',
-        'utc',
-        'time'
-      ]) {
-        if (data[k]) return String(data[k]);
-      }
-      return null;
-    }
-    
-    function formatBucketSummary(json) {
-      const b = json && typeof json === 'object' ? json.buckets : null;
-      if (!b || typeof b !== 'object') return '';
-      const r = (k) => (b[k] && typeof b[k].rows === 'number' ? b[k].rows : 0);
-      return `
-        <div class="muted" style="margin-top:0.25rem;">
-          3Y0L→DL: ${r('3y0l_in_dl')} · Peers→DL: ${r('sector_peers_in_dl')} · DL→3Y0L: ${r('dl_at_3y0l')} · DL→Peers: ${r('dl_to_sector_peers')}
-        </div>
-      `;
-    }
-    
-    async function renderStatusCards() {
-      const container = document.getElementById('statusCards');
-      if (!container) return;
-      container.innerHTML = '';
-    
-      for (const src of SOURCES) {
-        const card = document.createElement('div');
-        card.className = 'status-card';
-        try {
-          const { json, bytes, text } = await fetchJson(src.url);
-          cache.set(src.url, { json, bytes, text, error: null });
-          const ts = extractTimestamp(json);
-          const bucketHtml = typeof formatBucketSummary === 'function' ? formatBucketSummary(json) : '';
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${src.label}</strong>
-              <span class="badge ok">OK</span>
-            </div>
-            <div class="muted" style="margin-top:0.35rem;">Größe: ${(bytes / 1024).toFixed(1)} KB</div>
-            <div class="muted">Zeitstempel: ${ts ?? 'nicht im Top-Level'}</div>
-            ${bucketHtml}
-          `;
-        } catch (err) {
-          const msg = err && err.message ? err.message : String(err);
-          cache.set(src.url, { json: null, bytes: 0, text: '', error: msg });
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${src.label}</strong>
-              <span class="badge err">Fehlt / Fehler</span>
-            </div>
-            <div class="muted" style="margin-top:0.35rem;">${msg}</div>
-          `;
-        }
-        container.appendChild(card);
-      }
-    }
- 
     document.getElementById('toggleNavBtn').addEventListener('click', () => {
       const shell = document.getElementById('shell');
       const collapsed = shell.classList.toggle('nav-collapsed');
