@@ -514,34 +514,53 @@
   </header>
 
   <div class="shell" id="shell">
-      <aside class="sidebar" aria-label="Auswertungsmenü">
-      <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
+    <aside class="sidebar" aria-label="Auswertungsmenü">
+      <section class="nav-card" aria-label="Start und Überblick">
+        <p class="sidebar-heading">Start &amp; Überblick</p>
 
-      <details class="nav-group" open>
-        <summary>Start &amp; Überblick</summary>
-        <div class="nav-links">
-          <a href="./index.html">Startseite / Übersicht <span>←</span></a>
-          <a href="./index.html#rotator">Standard-Rotator <span>→</span></a>
-          <a href="./index.html#status">Live-Quellen (JSON) <span>→</span></a>
-        </div>
-      </details>
+        <details class="nav-group" open>
+          <summary>Start &amp; Überblick</summary>
+          <div class="nav-links">
+            <a href="./index.html">Startseite / Übersicht <span>←</span></a>
+            <a href="./index.html#rotator">Standard-Rotator <span>→</span></a>
+            <a href="./index.html#status">Live-Quellen (JSON) <span>→</span></a>
+          </div>
+        </details>
+      </section>
 
-      <details class="nav-group" open>
-        <summary>3Y0L, Bänder &amp; Links</summary>
-        <div class="nav-links">
-          <a class="active" href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>HF</span></a>
-          <a href="#pfad">Pfad &amp; Bänder <span>#</span></a>
-          <a href="#wspr-3y0l-map">WSPR-Pfade (3Y0L) <span>PNG</span></a>
-          <a href="#peter1-infos">Peter I · Infos &amp; Historie <span>Info</span></a>
-          <a href="./index.html#karten">MUFD &amp; Kartenansichten <span>→</span></a>
-          <a href="./index.html#inspektor">Daten-Inspektor <span>→</span></a>
-          <a href="https://3y0l.com/" target="_blank" rel="noopener">3Y0L Offizielle Seite <span>↗</span></a>
-          <a href="https://www.qrz.com/db/3Y0L" target="_blank" rel="noopener">QRZ.com · 3Y0L <span>↗</span></a>
-          <a href="https://clublog.org/charts/?c=3Y0L" target="_blank" rel="noopener">Club Log · 3Y0L <span>↗</span></a>
-          <a href="https://www.voacap.com/dx/peter/" target="_blank" rel="noopener">VOACAP HF-Prognose <span>↗</span></a>
-        </div>
-      </details>
+      <section class="nav-card" aria-label="3Y0L, Auswertungen und Links">
+        <p class="sidebar-heading">Auswertungen &amp; Navigation</p>
+
+        <details class="nav-group" open>
+          <summary>DXpeditionen</summary>
+          <div class="nav-links">
+            <a class="active" href="./3y0l.html">3Y0L Peter I (Jan 2027) <span>HF</span></a>
+            <a href="#pfad">Pfad &amp; Bänder <span>#</span></a>
+            <a href="#wspr-3y0l-map">WSPR-Pfade (3Y0L) <span>PNG</span></a>
+            <a href="#peter1-infos">Peter I · Infos &amp; Historie <span>Info</span></a>
+          </div>
+        </details>
+
+        <details class="nav-group">
+          <summary>MUFD &amp; Ionosonden</summary>
+          <div class="nav-links">
+            <a href="./index.html#karten">Alle Kartenansichten <span>→</span></a>
+            <a href="./index.html#inspektor">Daten-Inspektor <span>→</span></a>
+          </div>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>Links zu 3Y0L</summary>
+          <div class="nav-links">
+            <a href="https://3y0l.com/" target="_blank" rel="noopener">3Y0L Offizielle Seite <span>↗</span></a>
+            <a href="https://www.qrz.com/db/3Y0L" target="_blank" rel="noopener">QRZ.com · 3Y0L <span>↗</span></a>
+            <a href="https://clublog.org/charts/?c=3Y0L" target="_blank" rel="noopener">Club Log · 3Y0L <span>↗</span></a>
+            <a href="https://www.voacap.com/dx/peter/" target="_blank" rel="noopener">VOACAP HF-Prognose <span>↗</span></a>
+          </div>
+        </details>
+      </section>
     </aside>
+
 
     <main>
       <section class="card" id="uebersicht">
