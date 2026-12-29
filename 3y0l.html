@@ -31,6 +31,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      overflow-x: clip;
     }
 
     section[id],
@@ -206,6 +207,8 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 1.15rem 1.25rem;
+      min-width: 0;
+      overflow-x: clip;
     }
     .page-bar {
       display: flex;
@@ -590,20 +593,29 @@
       padding-top: 0.45rem;
       font-size: 0.8rem;
       color: var(--muted);
+      contain: layout paint;
     }
     .gallery-marquee-track {
       display: inline-block;
       width: max-content;
+      will-change: transform;
       animation: gallery-scroll 22s linear infinite;
     }
     .gallery-marquee:hover .gallery-marquee-track {
       animation-play-state: paused;
     }
+    .gallery-marquee a {
+      color: var(--darc-blue-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .gallery-marquee a:hover {
+      text-decoration: underline;
+    }
     @keyframes gallery-scroll {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
     }
-
   </style>
 </head>
 <body>
@@ -818,8 +830,8 @@
               <a href="./data/maps/oceanwide-expeditions.png" target="_blank" rel="noopener">Vollbild ↗</a>
             </figcaption>
           </figure>
-          
         </div>
+
         <div class="gallery-marquee" aria-label="Bildquellen">
           <div class="gallery-marquee-track">
             ... das ist alles nur geklaut, la la la laaa ... das ist alles garnicht meines ...
@@ -830,7 +842,6 @@
             ... das ist alles nur geklaut, la la la laaa ... das ist alles garnicht meines ...
           </div>
         </div>
-
       </section>
 
       <section class="card" id="wspr-3y0l-map">
