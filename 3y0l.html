@@ -242,6 +242,80 @@
     }
     .kpi-box strong { display: block; color: var(--darc-blue-dark); font-size: 0.92rem; margin-bottom: 0.25rem; }
 
+    .island-gallery {
+      margin-top: 0.95rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+    .island-figure {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.6rem;
+    }
+    .island-figure img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+      border-radius: 6px;
+      background: #fff;
+      cursor: zoom-in;
+    }
+    .island-caption {
+      margin-top: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .island-caption a {
+      color: var(--darc-blue-dark);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .island-caption a:hover { text-decoration: underline; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 60;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-panel {
+      max-width: 1040px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 0.6rem;
+    }
+    .lightbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .lightbox-panel img {
+      width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+
     .section-head {
       display: flex;
       flex-wrap: wrap;
@@ -608,6 +682,34 @@
             <span class="muted" id="liveJsonHint">Prüfe <code>./data/online/muf3k-global.json</code>...</span>
           </div>
         </div>
+
+        <div class="island-gallery" aria-label="Ansichten von Peter I Island">
+          <figure class="island-figure">
+            <img
+              src="./data/maps/peter1_sentinel2.jpg"
+              alt="Sentinel-2-Satellitenaufnahme von Peter I Island in Naturfarben"
+              loading="lazy"
+              data-lightbox-title="Peter I Island · Sentinel-2 (Naturfarben)"
+            />
+            <figcaption class="island-caption">
+              <span>Sentinel-2 · Peter I Island (~68,8° S, 90,6° W)</span>
+              <a href="./data/maps/peter1_sentinel2.jpg" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/peter1_map.jpg"
+              alt="Lagekarte von Peter I Island im Bellingshausensee mit Lars Christensentoppen"
+              loading="lazy"
+              data-lightbox-title="Lagekarte · Bellingshausensee &amp; Lars Christensentoppen"
+            />
+            <figcaption class="island-caption">
+              <span>Lagekarte · Bellingshausensee &amp; Lars Christensentoppen</span>
+              <a href="./data/maps/peter1_map.jpg" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="card" id="wspr-3y0l-map">
@@ -750,6 +852,19 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="lightbox" id="islandLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <strong id="lightboxTitle">Ansicht</strong>
+        <div style="display:flex;gap:0.5rem;">
+          <a class="btn" id="lightboxOpenRaw" href="#" target="_blank" rel="noopener">Original ↗</a>
+          <button class="btn btn-primary" id="lightboxClose" type="button">Schließen</button>
+        </div>
+      </div>
+      <img id="lightboxImg" src="" alt="" />
+    </div>
   </div>
 
   <footer class="statusbar">
@@ -923,6 +1038,37 @@
         badge.textContent = `${allSum} Spots gesamt`;
       }
     }
+
+    // Lightbox für Peter-I-Bilder
+    const lightbox = document.getElementById('islandLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxOpenRaw = document.getElementById('lightboxOpenRaw');
+
+    function closeLightbox() {
+      lightbox?.classList.remove('open');
+      if (lightboxImg) lightboxImg.src = '';
+    }
+
+    document.querySelectorAll('.island-figure img').forEach((img) => {
+      img.addEventListener('click', () => {
+        if (!lightbox || !lightboxImg) return;
+        const src = img.getAttribute('src') || '';
+        lightboxImg.src = src;
+        lightboxImg.alt = img.alt || '';
+        if (lightboxTitle) lightboxTitle.textContent = img.dataset.lightboxTitle || 'Peter I Island';
+        if (lightboxOpenRaw) lightboxOpenRaw.href = src;
+        lightbox.classList.add('open');
+      });
+    });
+
+    document.getElementById('lightboxClose')?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
 
     document.querySelectorAll('.bucket-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
