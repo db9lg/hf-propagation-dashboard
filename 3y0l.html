@@ -243,11 +243,10 @@
     .kpi-box strong { display: block; color: var(--darc-blue-dark); font-size: 0.92rem; margin-bottom: 0.25rem; }
 
     .island-gallery {
-      margin-top: 0.85rem;
+      margin-top: 0.9rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 280px));
-      gap: 0.7rem;
-      justify-content: start;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
     }
     .island-figure {
       margin: 0;
@@ -255,10 +254,13 @@
       border: 1px solid #e2e8f0;
       border-radius: 9px;
       padding: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .island-figure img {
       width: 100%;
-      height: 132px;
+      height: 135px;
       object-fit: contain;
       display: block;
       border-radius: 6px;
@@ -274,6 +276,7 @@
       align-items: center;
       gap: 0.4rem;
     }
+
     .island-caption a {
       color: var(--darc-blue-dark);
       font-weight: 600;
@@ -577,6 +580,37 @@
       display: grid;
       gap: 0.35rem;
     }
+
+   .gallery-marquee {
+      margin-top: 0.65rem;
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .gallery-marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: gallery-scroll 18s linear infinite;
+    }
+    .gallery-marquee:hover .gallery-marquee-track {
+      animation-play-state: paused;
+    }
+    .gallery-marquee a {
+      color: var(--darc-blue-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .gallery-marquee a:hover {
+      text-decoration: underline;
+    }
+    @keyframes gallery-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
   </style>
 </head>
 <body>
@@ -689,30 +723,103 @@
         <div class="island-gallery" aria-label="Ansichten von Peter I Island">
           <figure class="island-figure">
             <img
-              src="./data/maps/peter1_sentinel2.jpg"
-              alt="Sentinel-2-Satellitenaufnahme von Peter I Island in Naturfarben"
+              src="./data/maps/Peter_1_Island.png"
+              alt="Peter I Island Ansicht"
               loading="lazy"
-              data-lightbox-title="Peter I Island · Sentinel-2 (Naturfarben)"
+              data-lightbox-title="Peter I Island"
             />
             <figcaption class="island-caption">
-              <span>Sentinel-2 · Peter I Island (~68,8° S, 90,6° W)</span>
-              <a href="./data/maps/peter1_sentinel2.jpg" target="_blank" rel="noopener">Vollbild ↗</a>
+              <span>Peter I Island</span>
+              <a href="./data/maps/Peter_1_Island.png" target="_blank" rel="noopener">Vollbild ↗</a>
             </figcaption>
           </figure>
 
           <figure class="island-figure">
             <img
-              src="./data/maps/peter1_map.jpg"
-              alt="Lagekarte von Peter I Island im Bellingshausensee mit Lars Christensentoppen"
+              src="./data/maps/Peter_I_Øy_kart.png"
+              alt="Karte von Peter I Øy"
               loading="lazy"
-              data-lightbox-title="Lagekarte · Bellingshausensee &amp; Lars Christensentoppen"
+              data-lightbox-title="Karte · Peter I Øy"
             />
             <figcaption class="island-caption">
-              <span>Lagekarte · Bellingshausensee &amp; Lars Christensentoppen</span>
-              <a href="./data/maps/peter1_map.jpg" target="_blank" rel="noopener">Vollbild ↗</a>
+              <span>Karte · Peter I Øy</span>
+              <a href="./data/maps/Peter_I_Øy_kart.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/Küste_der_Peter-I.-Insel_in_der_Bellingshausensee_1994.jpg"
+              alt="Küste der Peter-I.-Insel in der Bellingshausensee 1994"
+              loading="lazy"
+              data-lightbox-title="Küste der Peter-I.-Insel (1994)"
+            />
+            <figcaption class="island-caption">
+              <span>Küste (1994)</span>
+              <a href="./data/maps/Küste_der_Peter-I.-Insel_in_der_Bellingshausensee_1994.jpg" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/Peter_1_Island_CapeEva.png"
+              alt="Peter I Island Cape Eva"
+              loading="lazy"
+              data-lightbox-title="Peter I Island · Cape Eva"
+            />
+            <figcaption class="island-caption">
+              <span>Cape Eva</span>
+              <a href="./data/maps/Peter_1_Island_CapeEva.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/Peter_1_Island_Heli.png"
+              alt="Hubschrauber-Landung auf Peter I Island"
+              loading="lazy"
+              data-lightbox-title="Peter I Island · Helikopter"
+            />
+            <figcaption class="island-caption">
+              <span>Helikopter-Anflug</span>
+              <a href="./data/maps/Peter_1_Island_Heli.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/1st_Landing_Peter-1-Island.png"
+              alt="Erste Landung auf Peter I Island"
+              loading="lazy"
+              data-lightbox-title="Erste Landung (1929)"
+            />
+            <figcaption class="island-caption">
+              <span>1. Landung (1929)</span>
+              <a href="./data/maps/1st_Landing_Peter-1-Island.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure class="island-figure">
+            <img
+              src="./data/maps/Norway_Flag.png"
+              alt="Flagge Norwegens"
+              loading="lazy"
+              data-lightbox-title="Norwegische Flagge (Verwaltung)"
+            />
+            <figcaption class="island-caption">
+              <span>Flagge Norwegen</span>
+              <a href="./data/maps/Norway_Flag.png" target="_blank" rel="noopener">Vollbild ↗</a>
             </figcaption>
           </figure>
         </div>
+        <div class="gallery-marquee" aria-label="Bildquellen">
+          <div class="gallery-marquee-track">
+            die Bilder sind bei WikipediA und
+            <a href="https://www.antarctic.eu/" target="_blank" rel="noopener">https://www.antarctic.eu/</a>
+            geklaut
+          </div>
+        </div>
+
       </section>
 
       <section class="card" id="wspr-3y0l-map">
