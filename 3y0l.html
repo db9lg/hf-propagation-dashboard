@@ -584,6 +584,34 @@
       gap: 0.35rem;
     }
 
+    .compare-table-wrap {
+      margin-top: 0.5rem;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.compare-table th,
+    table.compare-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.compare-table th {
+      background: var(--darc-blue-soft);
+      color: var(--darc-blue-dark);
+      font-weight: 700;
+    }
+    table.compare-table tr:last-child td {
+      border-bottom: 0;
+    }
+
     .gallery-marquee {
       margin-top: 0.65rem;
       overflow: hidden;
@@ -663,6 +691,8 @@
             <a href="#pfad">Pfad &amp; Bänder <span>#</span></a>
             <a href="#wspr-3y0l-map">WSPR-Pfade (3Y0L) <span>PNG</span></a>
             <a href="#peter1-infos">Peter I · Infos &amp; Historie <span>Info</span></a>
+            <a href="#lagevergleich-dl">Lagevergleich zu DL <span>Δ</span></a>
+            <a href="#greyline-propagation">Greyline-Propagation <span>GL</span></a>
           </div>
         </details>
 
@@ -678,12 +708,12 @@
           <summary>Links zu 3Y0L</summary>
           <div class="nav-links">
             <a href="https://3y0l.com/" target="_blank" rel="noopener">3Y0L Offizielle Seite ↗</a>
-            <a href="https://www.antarktis.net/landeskunde-reiseinfo/peter-i-island.html" target="_blank" rel="noopener">Peter I Island auf https://www.antarctic.eu/ <span>↗</span></a>
-            <a href="https://en.wikipedia.org/wiki/Peter_I_Island" target="_blank" rel="noopener">Peter I Island auf Wikipedia <span>↗</span></a>
-            <a href="https://oceanwide-expeditions.com" target="_blank" rel="noopener">Oceanwide-Expeditions <span>↗</span></a>
-            <a href="https://www.qrz.com/db/3Y0L" target="_blank" rel="noopener">QRZ.com · 3Y0L <span>↗</span></a>
-            <a href="https://clublog.org/charts/?c=3Y0L" target="_blank" rel="noopener">Club Log · 3Y0L <span>↗</span></a>
-            <a href="https://www.voacap.com/dx/peter/" target="_blank" rel="noopener">VOACAP HF-Prognose <span>↗</span></a>
+            <a href="https://www.antarktis.net/landeskunde-reiseinfo/peter-i-island.html" target="_blank" rel="noopener">Peter I Island auf https://www.antarctic.eu/ ↗</a>
+            <a href="https://en.wikipedia.org/wiki/Peter_I_Island" target="_blank" rel="noopener">Peter I Island auf Wikipedia ↗</a>
+            <a href="https://oceanwide-expeditions.com" target="_blank" rel="noopener">Oceanwide-Expeditions ↗</a>
+            <a href="https://www.qrz.com/db/3Y0L" target="_blank" rel="noopener">QRZ.com · 3Y0L ↗</a>
+            <a href="https://clublog.org/charts/?c=3Y0L" target="_blank" rel="noopener">Club Log · 3Y0L ↗</a>
+            <a href="https://www.voacap.com/dx/peter/" target="_blank" rel="noopener">VOACAP HF-Prognose ↗</a>
           </div>
         </details>
       </section>
@@ -983,6 +1013,131 @@
           </details>
         </div>
       </section>
+
+      <section class="card" id="lagevergleich-dl">
+        <div class="section-head">
+          <div>
+            <h2>Lagevergleich · Peter I Island &amp; Bouvet Island vs. Deutschland</h2>
+            <div class="muted">Unterschiede in Koordinaten, Distanz, Azimut, Halbkugel/Zeitzone und HF-Pfadcharakteristik (aufklappbar)</div>
+          </div>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Merkmal</th>
+                <th>Deutschland (Referenz DL)</th>
+                <th>Peter I Island (3Y0L / 3Y/P1)</th>
+                <th>Bouvet Island (3Y0 / 3Y/B)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Koordinaten</strong></td>
+                <td>~51° N, 10° O (Mitte)</td>
+                <td>~68° 50′ S, 90° 35′ W</td>
+                <td>~54° 25′ S, 3° 22′ O</td>
+              </tr>
+              <tr>
+                <td><strong>Distanz &amp; Short Path</strong></td>
+                <td>–</td>
+                <td>~14.300–14.500 km · ca. SSW (~205°–215°)</td>
+                <td>~11.700–11.900 km · ca. S (~185°–195°)</td>
+              </tr>
+              <tr>
+                <td><strong>Längengrad / Zeitversatz</strong></td>
+                <td>UTC+1 (MEZ) / UTC+2 (MESZ)</td>
+                <td>~100° westlicher · ~6–7 h hinter MEZ</td>
+                <td>~7° westlicher · kaum Zeitversatz zu MEZ</td>
+              </tr>
+              <tr>
+                <td><strong>Polar- &amp; Auroral-Einfluss</strong></td>
+                <td>Mittelbreite (selten direkt betroffen)</td>
+                <td>Sehr langer, stark polar-/terminatornaher Pfad</td>
+                <td>Steilerer Südpfad; Subauroral-/Ozean-Dämpfung</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-grid">
+          <details class="info-card" open>
+            <summary>Koordinaten &amp; Hemisphäre</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Gegenüber DL:</strong> Beide Inseln liegen auf der Südhalbkugel – Jahreszeiten sind zu Deutschland exakt invertiert.</li>
+                <li><strong>West- vs. Süd-Versatz:</strong> Peter I Island liegt weit im Westen (Bellingshausensee), Bouvet Island liegt annähernd auf dem europäischen Längengrad (Südatlantik).</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card" open>
+            <summary>Distanz, Richtung &amp; Zeitzone</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Längendifferenz:</strong> Peter I Island verschiebt die lokalen Tages- und Dämmerungsphasen deutlich gegen DL; Bouvet liegt zeitlich nah an MEZ/UTC.</li>
+                <li><strong>Pfadlänge:</strong> Bouvet ist von DL aus spürbar näher als Peter I Island, was Freiraum- und Mehrfachhop-Verluste reduziert.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card" open>
+            <summary>Auswirkungen auf HF &amp; DX-Fenster</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Peter I Island:</strong> Starker Greyline-/Terminator-Charakter, empfindlicher bei Kp ≥ 3–4 und stärkerer Längengrad-Überlappungsbedarf.</li>
+                <li><strong>Bouvet Island:</strong> Direkterer Südkorridor mit oft kürzerer Licht-/Dunkelheits-Lücke zu Europa, aber ebenfalls anfällig für geomagnetische Stürme.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="card" id="greyline-propagation">
+        <div class="section-head">
+          <div>
+            <h2>Greyline-Propagation · DL / Europa ↔ 3Y0L</h2>
+            <div class="muted">Terminator-Geometrie im Südsommer, Band-Fokus und Live-Gegenprobe mit deinem Dashboard</div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <details class="info-card" open>
+            <summary>Terminator &amp; Pfad-Physik</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Schräger Schnitt im Südsommer:</strong> Ende Januar liegt Peter I Island (~68,8° S) im flachen Sonnenstand/Dauertag, während DL kurze Tage hat – die Greyline ist oft ein Teilstück-Effekt statt einer scharfen Kante.</li>
+                <li><strong>D-Schicht vs. F2-Stütze:</strong> Entlang der Dämmerung sinkt die Tagesabsorption auf der Nachtseite, bevor die F2-Schicht kollabiert.</li>
+                <li><strong>Asymmetrie &amp; QRN:</strong> Richtung und lokaler Störpegel kippen das SNR schnell; schon moderate Unruhe (Kp) dämpft hochbreite Anteile.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card" open>
+            <summary>Bänder &amp; Betriebsarten</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Low Bands (40 m / 30 m):</strong> Wichtigste Kandidaten für flache Greyline-Fenster; 80 m / 160 m nur bei ruhigem Feld und niedrigem QRN.</li>
+                <li><strong>WARC &amp; High Bands (20–15 m):</strong> Eher über Terminator-/MUF-Übergänge beobachten als über klassische Greyline-Spitzen.</li>
+                <li><strong>Modes:</strong> FT8 (inkl. Fox/Hound bzw. SuperFox) und CW sind SSB bei schwachen Übergängen meist voraus.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="info-card" open>
+            <summary>Checkliste mit Live-Quellen</summary>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>WSPR (1h / 24h):</strong> Vor langen CQ-Rufen prüfen, ob Südwest-/Südamerika- oder Sektor-Peer-Spots ankommen.</li>
+                <li><strong>MUFD &amp; Karten:</strong> <code>muf3k-global.json</code> und Kartenansichten auf Tragfähigkeit entlang des Pfads gegenprüfen.</li>
+                <li><strong>Zeitfenster-Trigger:</strong> DL-Sonnenauf-/untergang ±60 min UTC als Startmarke nutzen, nicht als feste Garantiezeit.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
     </main>
   </div>
 
