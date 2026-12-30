@@ -541,6 +541,10 @@
       opacity: 0.78;
       border-style: dashed;
     }
+    .iono-card .badge {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .iono-top {
       display: flex;
       justify-content: space-between;
@@ -716,7 +720,22 @@
         <div class="eu-iono-grid" id="euIonosondesGrid">
           <div class="muted">Lade Stationsdaten...</div>
         </div>
+
+        <figure class="eu-iono-map" style="margin:1rem 0 0;background:var(--surface-2);border:1px solid #e2e8f0;border-radius:10px;padding:0.65rem;">
+          <img
+            id="euIonoMapImg"
+            src="./data/maps/muf3k_europe.png"
+            alt="Europa (+2000 km) – MUFD-Übersicht aus Ionosonden-Messwerten"
+            loading="lazy"
+            style="width:100%;height:auto;display:block;border-radius:6px;background:#fff;"
+          />
+          <figcaption style="margin-top:0.5rem;font-size:0.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:space-between;align-items:center;">
+            <span id="euIonoMapCaption"><code>./data/maps/muf3k_europe.png</code> · IDW-Näherung aus Ionosonden-Messwerten</span>
+            <a id="euIonoMapLink" href="./data/maps/muf3k_europe.png" target="_blank" rel="noopener">Vollbild ↗</a>
+          </figcaption>
+        </figure>
       </section>
+
 
       <section class="card" id="rotator">
         <div class="rotator-head">
@@ -864,6 +883,19 @@
     function renderEuropeIonosondes() {
       const grid = document.getElementById('euIonosondesGrid');
       const meta = document.getElementById('euIonoMeta');
+      const mapImg = document.getElementById('euIonoMapImg');
+      const mapLink = document.getElementById('euIonoMapLink');
+      const mapCaption = document.getElementById('euIonoMapCaption');
+      const cacheBust = `./data/maps/muf3k_europe.png?t=${Date.now()}`;
+      if (mapImg) mapImg.src = cacheBust;
+      if (mapLink) mapLink.href = cacheBust;
+      if (mapCaption) {
+        const ts = extractTimestamp(json);
+        mapCaption.innerHTML =
+          `<code>./data/maps/muf3k_europe.png</code> · IDW-Näherung` +
+          (ts ? ` · Stand: ${ts}` : '');
+      }
+
       if (!grid) return;
 
       const entry = cache.get('./data/online/muf3k-global.json');
