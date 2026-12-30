@@ -1174,6 +1174,33 @@
             </div>
           </details>
         </div>
+
+        <!-- Interaktive Greyline-Karte -->
+        <div class="gl-widget" style="margin-top: 1.25rem; background: var(--surface-2); border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+            <div>
+              <strong style="color:var(--darc-blue-dark); font-size:0.95rem;">Interaktive Greyline-Karte (Echtzeit &amp; Zeitreise)</strong>
+              <div class="muted" id="glReadout" style="font-size:0.82rem;">Berechne Sonnenstand...</div>
+            </div>
+            <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="glLiveBtn" style="padding:0.32rem 0.7rem; font-size:0.8rem;">● Live (5 min)</button>
+              <button type="button" class="btn" id="gl3y0lBtn" style="padding:0.32rem 0.7rem; font-size:0.8rem;">Start 3Y0L (22.01.2027)</button>
+            </div>
+          </div>
+
+          <canvas id="greylineCanvas" width="1000" height="500" style="width:100%; height:auto; display:block; border-radius:8px; border:1px solid #cbd5e1; background:#dbeafe;"></canvas>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:0.85rem; margin-top:0.75rem; font-size:0.83rem;">
+            <label style="display:grid; gap:0.25rem;">
+              <span style="display:flex; justify-content:space-between;"><strong>Datum (Tag im Jahr):</strong> <span id="glDateLabel">–</span></span>
+              <input type="range" id="glDaySlider" min="1" max="365" value="22" style="width:100%; accent-color:var(--darc-blue);" />
+            </label>
+            <label style="display:grid; gap:0.25rem;">
+              <span style="display:flex; justify-content:space-between;"><strong>Uhrzeit (UTC):</strong> <span id="glTimeLabel">–</span></span>
+              <input type="range" id="glMinSlider" min="0" max="1439" value="720" style="width:100%; accent-color:var(--solar-amber);" />
+            </label>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -1498,5 +1525,225 @@
     loadMufHint();
     refresh3y0lView();
   </script>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('greylineCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const daySlider = document.getElementById('glDaySlider');
+      const minSlider = document.getElementById('glMinSlider');
+      const dateLabel = document.getElementById('glDateLabel');
+      const timeLabel = document.getElementById('glTimeLabel');
+      const readout = document.getElementById('glReadout');
+      const liveBtn = document.getElementById('glLiveBtn');
+      const y30lBtn = document.getElementById('gl3y0lBtn');
+
+      let isLive = true;
+      let refYear = new Date().getUTCFullYear();
+
+      const bgImg = new Image();
+      let bgReady = false;
+      bgImg.onload = () => { bgReady = true; renderGreyline(); };
+      bgImg.src = './data/maps/world_equirect.png';
+
+      const STATIONS = [
+        { name: 'DL (Mitte)', lat: 51.0, lon: 10.0, color: '#22c55e' },
+        { name: '3Y0L Peter I', lat: -68.83, lon: -90.58, color: '#ef4444' },
+        { name: '3Y0 Bouvet', lat: -54.42, lon: 3.37, color: '#f59e0b' }
+      ];
+
+      function toRad(deg) { return deg * Math.PI / 180; }
+      function toDeg(rad) { return rad * 180 / Math.PI; }
+
+      function lonLatToXY(lon, lat, w, h) {
+        return {
+          x: ((lon + 180) / 360) * w,
+          y: ((90 - lat) / 180) * h
+        };
+      }
+
+      function getSubsolarPoint(dayOfYear, utcMinutes) {
+        const gamma = (2 * Math.PI / 365) * (dayOfYear - 1 + (utcMinutes / 60 - 12) / 24);
+        const decl =
+          0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+          - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+          - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+        const eqTime = 229.18 * (
+          0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+          - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma)
+        );
+        let sunLon = 180 - (utcMinutes + eqTime) / 4;
+        while (sunLon < -180) sunLon += 360;
+        while (sunLon > 180) sunLon -= 360;
+        return { lat: toDeg(decl), lon: sunLon, declRad: decl };
+      }
+
+      function drawGreatCircle(p1, p2, w, h, color) {
+        const lat1 = toRad(p1.lat), lon1 = toRad(p1.lon);
+        const lat2 = toRad(p2.lat), lon2 = toRad(p2.lon);
+        const x1 = Math.cos(lat1) * Math.cos(lon1), y1 = Math.cos(lat1) * Math.sin(lon1), z1 = Math.sin(lat1);
+        const x2 = Math.cos(lat2) * Math.cos(lon2), y2 = Math.cos(lat2) * Math.sin(lon2), z2 = Math.sin(lat2);
+        const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+        const omega = Math.acos(dot);
+        const steps = 60;
+
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        let prevX = null;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const a = Math.sin((1 - t) * omega) / Math.sin(omega);
+          const b = Math.sin(t * omega) / Math.sin(omega);
+          const x = a * x1 + b * x2, y = a * y1 + b * y2, z = a * z1 + b * z2;
+          const lat = toDeg(Math.atan2(z, Math.sqrt(x * x + y * y)));
+          const lon = toDeg(Math.atan2(y, x));
+          const pt = lonLatToXY(lon, lat, w, h);
+          if (prevX !== null && Math.abs(pt.x - prevX) > w / 2) {
+            ctx.moveTo(pt.x, pt.y);
+          } else if (i === 0) {
+            ctx.moveTo(pt.x, pt.y);
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+          prevX = pt.x;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function renderGreyline() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const day = Number(daySlider.value);
+        const mins = Number(minSlider.value);
+        const sun = getSubsolarPoint(day, mins);
+
+        const d = new Date(Date.UTC(refYear, 0, day, Math.floor(mins / 60), mins % 60));
+        const dateStr = d.toLocaleDateString('de-DE', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = d.toISOString().slice(11, 16) + ' UTC';
+        dateLabel.textContent = dateStr;
+        timeLabel.textContent = timeStr;
+        readout.textContent =
+          `${isLive ? 'LIVE (Auto-Update 5 min)' : 'Manuelle Auswahl'} · ${dateStr} ${timeStr} · ` +
+          `Sonne im Zenit: ${sun.lat.toFixed(1)}°, ${sun.lon.toFixed(1)}°`;
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(0, 0, w, h);
+        if (bgReady) {
+          ctx.drawImage(bgImg, 0, 0, w, h);
+        }
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.lineWidth = 1;
+        for (let lon = -180; lon <= 180; lon += 30) {
+          const x = lonLatToXY(lon, 0, w, h).x;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let lat = -60; lat <= 60; lat += 30) {
+          const y = lonLatToXY(0, lat, w, h).y;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(0, 70, 135, 0.35)';
+        ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+        const step = 4;
+        const sunLatRad = toRad(sun.lat);
+        for (let py = 0; py < h; py += step) {
+          const lat = 90 - ((py + step / 2) / h) * 180;
+          const latRad = toRad(lat);
+          for (let px = 0; px < w; px += step) {
+            const lon = ((px + step / 2) / w) * 360 - 180;
+            const dLonRad = toRad(lon - sun.lon);
+            const cosZ =
+              Math.sin(latRad) * Math.sin(sunLatRad) +
+              Math.cos(latRad) * Math.cos(sunLatRad) * Math.cos(dLonRad);
+
+            if (cosZ < -0.1) {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+              ctx.fillRect(px, py, step, step);
+            } else if (cosZ < 0.05) {
+              ctx.fillStyle = 'rgba(217, 119, 6, 0.42)';
+              ctx.fillRect(px, py, step, step);
+            }
+          }
+        }
+
+        const sunXY = lonLatToXY(sun.lon, sun.lat, w, h);
+        ctx.beginPath();
+        ctx.arc(sunXY.x, sunXY.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawGreatCircle(STATIONS[0], STATIONS[1], w, h, '#ef4444');
+        drawGreatCircle(STATIONS[0], STATIONS[2], w, h, '#d97706');
+
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        STATIONS.forEach((st) => {
+          const pt = lonLatToXY(st.lon, st.lat, w, h);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = st.color;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(pt.x + 8, pt.y - 11, ctx.measureText(st.name).width + 8, 18);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(st.name, pt.x + 12, pt.y + 3);
+        });
+      }
+
+      function setToNow() {
+        const now = new Date();
+        refYear = now.getUTCFullYear();
+        const start = new Date(Date.UTC(refYear, 0, 0));
+        const day = Math.floor((now - start) / 86400000);
+        const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+        daySlider.value = Math.max(1, Math.min(365, day));
+        minSlider.value = mins;
+        isLive = true;
+        liveBtn.classList.add('btn-primary');
+        renderGreyline();
+      }
+
+      function onManualChange() {
+        isLive = false;
+        liveBtn.classList.remove('btn-primary');
+        renderGreyline();
+      }
+
+      daySlider.addEventListener('input', onManualChange);
+      minSlider.addEventListener('input', onManualChange);
+
+      liveBtn.addEventListener('click', () => {
+        setToNow();
+      });
+
+      y30lBtn.addEventListener('click', () => {
+        isLive = false;
+        liveBtn.classList.remove('btn-primary');
+        refYear = 2027;
+        daySlider.value = 22;
+        minSlider.value = 18 * 60;
+        renderGreyline();
+      });
+
+      setToNow();
+      setInterval(() => {
+        if (isLive) setToNow();
+      }, 5 * 60 * 1000);
+    })();
+  </script>
 </body>
 </html>
+```[cite: 8]
