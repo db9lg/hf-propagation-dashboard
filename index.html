@@ -736,6 +736,29 @@
         </figure>
       </section>
 
+      <section class="card" id="jr055-verlauf">
+        <div class="eu-iono-head">
+          <h2 class="section-title" style="margin:0;">Juliusruh (JR055) · Tages- &amp; Monatsverlauf</h2>
+          <span class="muted" id="jr055ChartMeta">Quelle: muf3k-juliusruh_1M.json</span>
+        </div>
+        <div class="maps-grid" style="grid-template-columns:1fr;">
+          <figure>
+            <img id="jr055DailyImg" src="./data/maps/muf3k_juliusruh_24h.png" alt="Juliusruh 24h Verlauf MUF(3000) & foF2" loading="lazy" />
+            <figcaption>
+              <span>Tagesverlauf (24h) · <code>./data/maps/muf3k_juliusruh_24h.png</code></span>
+              <a id="jr055DailyLink" href="./data/maps/muf3k_juliusruh_24h.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+          <figure>
+            <img id="jr055MonthImg" src="./data/maps/muf3k_juliusruh_1m.png" alt="Juliusruh Monatsverlauf MUF(3000) & foF2" loading="lazy" />
+            <figcaption>
+              <span>Monatsverlauf (1M) · <code>./data/maps/muf3k_juliusruh_1m.png</code></span>
+              <a id="jr055MonthLink" href="./data/maps/muf3k_juliusruh_1m.png" target="_blank" rel="noopener">Vollbild ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
 
       <section class="card" id="rotator">
         <div class="rotator-head">
@@ -872,6 +895,32 @@
         ? `${ageMinutes} min`
         : `${(ageMinutes / 60).toFixed(1).replace('.', ',')} h`;
       return isStale ? `Alt · ${ageText}` : `Aktuell · ${ageText}`;
+    }
+
+    function renderJuliusruhCharts() {
+      const stamp = Date.now();
+      const dailyUrl = `./data/maps/muf3k_juliusruh_24h.png?t=${stamp}`;
+      const monthUrl = `./data/maps/muf3k_juliusruh_1m.png?t=${stamp}`;
+
+      const dImg = document.getElementById('jr055DailyImg');
+      const dLink = document.getElementById('jr055DailyLink');
+      const mImg = document.getElementById('jr055MonthImg');
+      const mLink = document.getElementById('jr055MonthLink');
+      const meta = document.getElementById('jr055ChartMeta');
+
+      if (dImg) dImg.src = dailyUrl;
+      if (dLink) dLink.href = dailyUrl;
+      if (mImg) mImg.src = monthUrl;
+      if (mLink) mLink.href = monthUrl;
+
+      const entry = cache.get('./data/online/muf3k-juliusruh_1M.json');
+      if (meta && entry && !entry.error && entry.json) {
+        const rows = typeof entry.json.rows === 'number'
+          ? entry.json.rows
+          : (Array.isArray(entry.json.data) ? entry.json.data.length : 0);
+        const ts = extractTimestamp(entry.json);
+        meta.textContent = `${rows} Datensätze${ts ? ` · Stand: ${ts}` : ''}`;
+      }
     }
 
     function formatUtcShort(isoStr) {
@@ -1162,6 +1211,7 @@
       await Promise.all([renderStatusCards(), renderMaps()]);
       renderInspector();
       renderEuropeIonosondes();
+      renderJuliusruhCharts();
     }
 
     document.getElementById('reloadBtn').addEventListener('click', init);
