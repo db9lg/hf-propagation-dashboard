@@ -1201,7 +1201,43 @@
               <input type="range" id="glMinSlider" min="0" max="1439" value="720" style="width:100%; accent-color:var(--solar-amber);" />
             </label>
           </div>
+        </div>
 
+        <!-- Greyline-Zeitfenster-Tabelle (VOACAP-Vorbild) -->
+        <div class="gl-table-widget" style="margin-top: 1rem; background: var(--surface-2); border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:flex-end;">
+              <label style="display:grid; gap:0.2rem; font-size:0.82rem;">
+                <strong style="color:var(--darc-blue-dark);">LOCATOR</strong>
+                <input id="glLocatorInput" type="text" value="JO40" maxlength="8" placeholder="z. B. JO40"
+                  style="width:120px; padding:0.42rem 0.6rem; border:1px solid var(--border); border-radius:8px; background:#fff; font-weight:600; text-transform:uppercase;" />
+              </label>
+              <button type="button" class="btn btn-primary" id="glCalcBtn" style="padding:0.44rem 0.85rem; font-size:0.84rem;">Berechnen</button>
+              <button type="button" class="btn" id="glResetLocatorBtn" style="padding:0.44rem 0.85rem; font-size:0.84rem;">DL (JO40)</button>
+            </div>
+            <div class="muted" id="glTableMeta" style="font-size:0.82rem;">Alle Zeiten in UTC · DAWN/DUSK = −6° (Greyline)</div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table" id="glTimesTable">
+              <thead>
+                <tr>
+                  <th>ENTITY / ZEITPUNKT</th>
+                  <th style="color:#4f46e5;">DAWN</th>
+                  <th style="color:#d97706;">RISE</th>
+                  <th>POST</th>
+                  <th>PRE</th>
+                  <th style="color:#d97706;">SET</th>
+                  <th style="color:#4f46e5;">DUSK</th>
+                  <th style="color:#7c3aed;">MNITE</th>
+                </tr>
+              </thead>
+              <tbody id="glTimesTbody"></tbody>
+            </table>
+          </div>
+          <div class="muted" style="margin-top:0.45rem; font-size:0.78rem;">
+            Hinweis: <code>POST</code> = +45 min nach Sonnenaufgang (lokale Orientierung), <code>PRE</code> = −45 min vor Sonnenuntergang, <code>MNITE</code> = solarer Mitternachtspunkt (Näherung im VOACAP-Stil).
+          </div>
         </div>
       </section>
 
@@ -1728,6 +1764,10 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillText(st.name, pt.x + 12, pt.y + 3);
         });
+
+        document.dispatchEvent(new CustomEvent('greyline:updated', {
+          detail: { targetDate, isLive }
+        }));
       }
 
       function setToNow() {
@@ -1765,9 +1805,198 @@
       });
 
       setToNow();
-      setInterval(() => {
+      window.clearInterval(window.__glCanvasTimer);
+      window.__glCanvasTimer = window.setInterval(() => {
         if (isLive) setToNow();
       }, 5 * 60 * 1000);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const locatorInput = document.getElementById('glLocatorInput');
+      const calcBtn = document.getElementById('glCalcBtn');
+      const resetBtn = document.getElementById('glResetLocatorBtn');
+      const daySlider = document.getElementById('glDaySlider');
+      const tbody = document.getElementById('glTimesTbody');
+      const metaEl = document.getElementById('glTableMeta');
+
+      if (!locatorInput || !tbody || !daySlider) return;
+
+      const TARGETS = [
+        { name: '3Y0L · Peter I Island', lat: -68.833, lon: -90.583 },
+        { name: '3Y0 · Bouvet Island', lat: -54.417, lon: 3.367 }
+      ];
+
+      function maidenheadToLatLon(raw) {
+        const s = String(raw || '').trim().toUpperCase();
+        if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(s)) {
+          return { ok: false, lat: 50.5, lon: 8.3, grid: 'JO40' };
+        }
+        let lon = (s.charCodeAt(0) - 65) * 20 - 180;
+        let lat = (s.charCodeAt(1) - 65) * 10 - 90;
+        lon += Number(s[2]) * 2;
+        lat += Number(s[3]) * 1;
+        let dLon = 2, dLat = 1;
+        if (s.length >= 6) {
+          lon += (s.charCodeAt(4) - 65) * (2 / 24);
+          lat += (s.charCodeAt(5) - 65) * (1 / 24);
+          dLon = 2 / 24;
+          dLat = 1 / 24;
+        }
+        if (s.length >= 8) {
+          lon += Number(s[6]) * (dLon / 10);
+          lat += Number(s[7]) * (dLat / 10);
+          dLon /= 10;
+          dLat /= 10;
+        }
+        return { ok: true, lat: lat + dLat / 2, lon: lon + dLon / 2, grid: s };
+      }
+
+      function toRad(d) { return d * Math.PI / 180; }
+      function toDeg(r) { return r * 180 / Math.PI; }
+      function mod(n, m) { return ((n % m) + m) % m; }
+
+      function fmtUtc(minutesFromMidnight) {
+        if (minutesFromMidnight == null || Number.isNaN(minutesFromMidnight)) return '–';
+        const m = Math.round(mod(minutesFromMidnight, 1440));
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function calcSunEventsUtc(dateUtcObj, lat, lon) {
+        const y = dateUtcObj.getUTCFullYear();
+        const m = dateUtcObj.getUTCMonth() + 1;
+        const d = dateUtcObj.getUTCDate();
+        const a = Math.floor((14 - m) / 12);
+        const yy = y + 4800 - a;
+        const mm = m + 12 * a - 3;
+        const jdn = d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+        const n = jdn - 2451545 + 0.0008;
+        const jStar = n - lon / 360;
+        const M = mod(357.5291 + 0.98560028 * jStar, 360);
+        const C = 1.9148 * Math.sin(toRad(M)) + 0.0200 * Math.sin(toRad(2 * M)) + 0.0003 * Math.sin(toRad(3 * M));
+        const lambda = mod(M + C + 180 + 102.9372, 360);
+        const jTransit = 2451545 + jStar + 0.0053 * Math.sin(toRad(M)) - 0.0069 * Math.sin(toRad(2 * lambda));
+        const sinDec = Math.sin(toRad(lambda)) * Math.sin(toRad(23.4397));
+        const cosDec = Math.cos(Math.asin(sinDec));
+        const latRad = toRad(lat);
+
+        function eventMin(zenithDeg, isSet) {
+          const cosH = (Math.cos(toRad(zenithDeg)) - Math.sin(latRad) * sinDec) / (Math.cos(latRad) * cosDec);
+          if (cosH > 1 || cosH < -1) return null;
+          const H = toDeg(Math.acos(cosH));
+          const jEvent = jTransit + (isSet ? H : -H) / 360;
+          const fracDay = mod(jEvent + 0.5, 1);
+          return fracDay * 1440;
+        }
+
+        const dawn = eventMin(96, false);
+        const rise = eventMin(90.833, false);
+        const set = eventMin(90.833, true);
+        const dusk = eventMin(96, true);
+        const transit = mod((mod(jTransit + 0.5, 1)) * 1440, 1440);
+        const mnite = mod(transit + 720, 1440);
+
+        return {
+          dawn,
+          rise,
+          post: rise != null ? rise + 45 : null,
+          pre: set != null ? set - 45 : null,
+          set,
+          dusk,
+          mnite
+        };
+      }
+
+      function getSelectedBaseDateUtc() {
+        const now = new Date();
+        const anchor = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        const offsetDays = Number(daySlider.value || 0);
+        return new Date(anchor + offsetDays * 86400000);
+      }
+
+      function makeCell(text, color, bold) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (color) td.style.color = color;
+        if (bold) td.style.fontWeight = '600';
+        return td;
+      }
+
+      function renderGreylineTable(forcedBaseDate) {
+        const loc = maidenheadToLatLon(locatorInput.value);
+        const base = forcedBaseDate instanceof Date ? forcedBaseDate : getSelectedBaseDateUtc();
+
+        const offsets = [
+          { tag: '−1 Tag', delta: -1 },
+          { tag: 'Ausgewählt', delta: 0 },
+          { tag: '+1 Tag', delta: 1 },
+          { tag: '+2 Wochen', delta: 14 }
+        ];
+
+        const frag = document.createDocumentFragment();
+
+        offsets.forEach(({ tag, delta }) => {
+          const d = new Date(base.getTime() + delta * 86400000);
+          const dateIso = d.toISOString().slice(0, 10);
+
+          const groupTr = document.createElement('tr');
+          const groupTd = document.createElement('td');
+          groupTd.colSpan = 8;
+          groupTd.style.background = '#f1f5f9';
+          groupTd.style.color = 'var(--darc-blue-dark)';
+          groupTd.style.fontWeight = '700';
+          groupTd.style.fontSize = '0.82rem';
+          groupTd.textContent = `${tag} · ${dateIso} · Referenz: ${loc.grid} (${loc.lat.toFixed(1)}°, ${loc.lon.toFixed(1)}°)`;
+          groupTr.appendChild(groupTd);
+          frag.appendChild(groupTr);
+
+          TARGETS.forEach((t) => {
+            const ev = calcSunEventsUtc(d, t.lat, t.lon);
+            const tr = document.createElement('tr');
+
+            const nameTd = document.createElement('td');
+            const strong = document.createElement('strong');
+            strong.textContent = t.name;
+            nameTd.appendChild(strong);
+            tr.appendChild(nameTd);
+
+            tr.appendChild(makeCell(fmtUtc(ev.dawn), '#4f46e5', true));
+            tr.appendChild(makeCell(fmtUtc(ev.rise), '#d97706', true));
+            tr.appendChild(makeCell(fmtUtc(ev.post), '', false));
+            tr.appendChild(makeCell(fmtUtc(ev.pre), '', false));
+            tr.appendChild(makeCell(fmtUtc(ev.set), '#d97706', true));
+            tr.appendChild(makeCell(fmtUtc(ev.dusk), '#4f46e5', true));
+            tr.appendChild(makeCell(fmtUtc(ev.mnite), '#7c3aed', true));
+
+            frag.appendChild(tr);
+          });
+        });
+
+        tbody.replaceChildren(frag);
+        if (metaEl) {
+          metaEl.textContent =
+            `Basis: ${base.toISOString().slice(0, 10)} · Locator ${loc.grid} · Alle Zeiten UTC` +
+            (loc.ok ? '' : ' (ungültiger Locator → JO40-Fallback)');
+        }
+      }
+
+      calcBtn?.addEventListener('click', () => renderGreylineTable());
+      resetBtn?.addEventListener('click', () => {
+        locatorInput.value = 'JO40';
+        renderGreylineTable();
+      });
+      locatorInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') renderGreylineTable();
+      });
+
+      document.addEventListener('greyline:updated', (e) => {
+        renderGreylineTable(e.detail?.targetDate);
+      });
+
+      renderGreylineTable();
     })();
   </script>
 </body>
