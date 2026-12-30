@@ -1209,11 +1209,11 @@
             <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:flex-end;">
               <label style="display:grid; gap:0.2rem; font-size:0.82rem;">
                 <strong style="color:var(--darc-blue-dark);">LOCATOR</strong>
-                <input id="glLocatorInput" type="text" value="JO40" maxlength="8" placeholder="z. B. JO40"
+                <input id="glLocatorInput" type="text" value="JO40DM" maxlength="8" placeholder="z. B. JO40DM"
                   style="width:120px; padding:0.42rem 0.6rem; border:1px solid var(--border); border-radius:8px; background:#fff; font-weight:600; text-transform:uppercase;" />
               </label>
               <button type="button" class="btn btn-primary" id="glCalcBtn" style="padding:0.44rem 0.85rem; font-size:0.84rem;">Berechnen</button>
-              <button type="button" class="btn" id="glResetLocatorBtn" style="padding:0.44rem 0.85rem; font-size:0.84rem;">DL (JO40)</button>
+              <button type="button" class="btn" id="glResetLocatorBtn" style="padding:0.44rem 0.85rem; font-size:0.84rem;">DL (JO40DM)</button>
             </div>
             <div class="muted" id="glTableMeta" style="font-size:0.82rem;">Alle Zeiten in UTC · DAWN/DUSK = −6° (Greyline)</div>
           </div>
@@ -1236,12 +1236,7 @@
             </table>
           </div>
           <div class="muted" style="margin-top:0.45rem; font-size:0.78rem;">
-            Tägliche Übersicht für den Locator (Standard: DL / <code>JO40</code>) von <strong>−1 Tag</strong> bis <strong>+2 Wochen</strong> (+14 Tage), inkl. Markierung für <strong>Ausgewählt</strong> und <strong>+1 Tag</strong>.
-          </div>
-        </div>
-
-          <div class="muted" style="margin-top:0.45rem; font-size:0.78rem;">
-            Hinweis: <code>POST</code> = +45 min nach Sonnenaufgang (lokale Orientierung), <code>PRE</code> = −45 min vor Sonnenuntergang, <code>MNITE</code> = solarer Mitternachtspunkt (Näherung im VOACAP-Stil).
+            Tägliche Übersicht für den Locator (Standard: DL / <code>JO40DM</code>) von <strong>−1 Tag</strong> bis <strong>+2 Wochen</strong> (+14 Tage) · <code>POST</code> = +45 min, <code>PRE</code> = −45 min, <code>MNITE</code> = solarer Mitternachtspunkt.
           </div>
         </div>
       </section>
@@ -1828,15 +1823,10 @@
 
       if (!locatorInput || !tbody || !daySlider) return;
 
-      const TARGETS = [
-        { name: '3Y0L · Peter I Island', lat: -68.833, lon: -90.583 },
-        { name: '3Y0 · Bouvet Island', lat: -54.417, lon: 3.367 }
-      ];
-
       function maidenheadToLatLon(raw) {
         const s = String(raw || '').trim().toUpperCase();
         if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(s)) {
-          return { ok: false, lat: 50.5, lon: 8.3, grid: 'JO40' };
+          return { ok: false, lat: 50.604, lon: 8.292, grid: 'JO40DM' };
         }
         let lon = (s.charCodeAt(0) - 65) * 20 - 180;
         let lat = (s.charCodeAt(1) - 65) * 10 - 90;
@@ -1893,8 +1883,7 @@
           if (cosH > 1 || cosH < -1) return null;
           const H = toDeg(Math.acos(cosH));
           const jEvent = jTransit + (isSet ? H : -H) / 360;
-          const fracDay = mod(jEvent + 0.5, 1);
-          return fracDay * 1440;
+          return mod(jEvent + 0.5, 1) * 1440;
         }
 
         const dawn = eventMin(96, false);
@@ -1933,64 +1922,57 @@
       function renderGreylineTable(forcedBaseDate) {
         const loc = maidenheadToLatLon(locatorInput.value);
         const base = forcedBaseDate instanceof Date ? forcedBaseDate : getSelectedBaseDateUtc();
-
-        const offsets = [
-          { tag: '−1 Tag', delta: -1 },
-          { tag: 'Ausgewählt', delta: 0 },
-          { tag: '+1 Tag', delta: 1 },
-          { tag: '+2 Wochen', delta: 14 }
-        ];
-
         const frag = document.createDocumentFragment();
 
-        offsets.forEach(({ tag, delta }) => {
+        for (let delta = -1; delta <= 14; delta++) {
           const d = new Date(base.getTime() + delta * 86400000);
           const dateIso = d.toISOString().slice(0, 10);
+          const ev = calcSunEventsUtc(d, loc.lat, loc.lon);
 
-          const groupTr = document.createElement('tr');
-          const groupTd = document.createElement('td');
-          groupTd.colSpan = 8;
-          groupTd.style.background = '#f1f5f9';
-          groupTd.style.color = 'var(--darc-blue-dark)';
-          groupTd.style.fontWeight = '700';
-          groupTd.style.fontSize = '0.82rem';
-          groupTd.textContent = `${tag} · ${dateIso} · Referenz: ${loc.grid} (${loc.lat.toFixed(1)}°, ${loc.lon.toFixed(1)}°)`;
-          groupTr.appendChild(groupTd);
-          frag.appendChild(groupTr);
+          let tag = '';
+          if (delta === -1) tag = ' (−1 Tag)';
+          else if (delta === 0) tag = ' (Ausgewählt)';
+          else if (delta === 1) tag = ' (+1 Tag)';
+          else if (delta === 14) tag = ' (+2 Wochen)';
 
-          TARGETS.forEach((t) => {
-            const ev = calcSunEventsUtc(d, t.lat, t.lon);
-            const tr = document.createElement('tr');
+          const tr = document.createElement('tr');
+          if (delta === 0) tr.style.background = '#e6eff8';
 
-            const nameTd = document.createElement('td');
-            const strong = document.createElement('strong');
-            strong.textContent = t.name;
-            nameTd.appendChild(strong);
-            tr.appendChild(nameTd);
+          const labelTd = document.createElement('td');
+          const strong = document.createElement('strong');
+          strong.textContent = dateIso;
+          labelTd.appendChild(strong);
+          if (tag) {
+            const span = document.createElement('span');
+            span.style.color = 'var(--muted)';
+            span.style.fontSize = '0.8rem';
+            span.textContent = tag;
+            labelTd.appendChild(span);
+          }
+          tr.appendChild(labelTd);
 
-            tr.appendChild(makeCell(fmtUtc(ev.dawn), '#4f46e5', true));
-            tr.appendChild(makeCell(fmtUtc(ev.rise), '#d97706', true));
-            tr.appendChild(makeCell(fmtUtc(ev.post), '', false));
-            tr.appendChild(makeCell(fmtUtc(ev.pre), '', false));
-            tr.appendChild(makeCell(fmtUtc(ev.set), '#d97706', true));
-            tr.appendChild(makeCell(fmtUtc(ev.dusk), '#4f46e5', true));
-            tr.appendChild(makeCell(fmtUtc(ev.mnite), '#7c3aed', true));
+          tr.appendChild(makeCell(fmtUtc(ev.dawn), '#4f46e5', true));
+          tr.appendChild(makeCell(fmtUtc(ev.rise), '#d97706', true));
+          tr.appendChild(makeCell(fmtUtc(ev.post), '', false));
+          tr.appendChild(makeCell(fmtUtc(ev.pre), '', false));
+          tr.appendChild(makeCell(fmtUtc(ev.set), '#d97706', true));
+          tr.appendChild(makeCell(fmtUtc(ev.dusk), '#4f46e5', true));
+          tr.appendChild(makeCell(fmtUtc(ev.mnite), '#7c3aed', true));
 
-            frag.appendChild(tr);
-          });
-        });
+          frag.appendChild(tr);
+        }
 
         tbody.replaceChildren(frag);
         if (metaEl) {
           metaEl.textContent =
-            `Basis: ${base.toISOString().slice(0, 10)} · Locator ${loc.grid} · Alle Zeiten UTC` +
-            (loc.ok ? '' : ' (ungültiger Locator → JO40-Fallback)');
+            `Locator ${loc.grid} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°) · Basis ${base.toISOString().slice(0, 10)} · UTC` +
+            (loc.ok ? '' : ' (Fallback auf JO40DM)');
         }
       }
 
       calcBtn?.addEventListener('click', () => renderGreylineTable());
       resetBtn?.addEventListener('click', () => {
-        locatorInput.value = 'JO40';
+        locatorInput.value = 'JO40DM';
         renderGreylineTable();
       });
       locatorInput.addEventListener('keydown', (e) => {
