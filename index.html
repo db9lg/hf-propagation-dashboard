@@ -463,6 +463,52 @@
       color: #fff;
       border-bottom-color: #fff;
     }
+
+    .band-forecast {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 900px) {
+      .band-forecast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .band-forecast { grid-template-columns: 1fr; }
+    }
+    .band-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .band-card-head {
+      background: linear-gradient(90deg, var(--darc-blue-dark) 0%, var(--darc-blue) 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 0.58rem 0.9rem;
+    }
+    .band-card-body {
+      padding: 0.72rem 0.85rem;
+      display: grid;
+      gap: 0.5rem;
+      align-content: center;
+    }
+    .band-pill {
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: 1px solid transparent;
+    }
+    .band-pill-good { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
+    .band-pill-mid  { background: #fef9c3; color: #713f12; border-color: #fef08a; }
+    .band-pill-off  { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }    
   </style>
 </head>
 <body>
@@ -536,6 +582,38 @@
     </aside>
 
     <main>
+
+      <section class="band-forecast" id="band-prognose" aria-label="Aktuelle Ausbreitungsprognose">
+        <article class="band-card">
+          <div class="band-card-head">Band 10m / 12m</div>
+          <div class="band-card-body">
+            <div class="band-pill band-pill-mid"><span>☀ <strong>Tag:</strong> Mittel / Süd-DX</span></div>
+            <div class="band-pill band-pill-off"><span>☾ <strong>Nacht:</strong> Geschlossen</span></div>
+          </div>
+        </article>
+        <article class="band-card">
+          <div class="band-card-head">Band 15m / 17m</div>
+          <div class="band-card-body">
+            <div class="band-pill band-pill-good"><span>☀ <strong>Tag:</strong> Gut</span></div>
+            <div class="band-pill band-pill-off"><span>☾ <strong>Nacht:</strong> Geschlossen</span></div>
+          </div>
+        </article>
+        <article class="band-card">
+          <div class="band-card-head">Band 20m</div>
+          <div class="band-card-body">
+            <div class="band-pill band-pill-good"><span>☀ <strong>Tag:</strong> Sehr gut (DX)</span></div>
+            <div class="band-pill band-pill-mid"><span>☾ <strong>Nacht:</strong> Mittel (Abend-DX)</span></div>
+          </div>
+        </article>
+        <article class="band-card">
+          <div class="band-card-head">Band 40m / 80m</div>
+          <div class="band-card-body">
+            <div class="band-pill band-pill-mid"><span>☀ <strong>Tag:</strong> Mittel (DL / EU)</span></div>
+            <div class="band-pill band-pill-mid"><span>☾ <strong>Nacht:</strong> Mittel (EU stabil)</span></div>
+          </div>
+        </article>
+      </section>
+
       <section class="card" style="border-left:4px solid var(--solar-gold);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;">
         <div>
           <div class="muted" style="font-weight:700;color:var(--darc-blue-dark);">DXpedition · HF-Lagebild</div>
