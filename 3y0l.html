@@ -1180,6 +1180,7 @@
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
             <div>
               <strong style="color:var(--darc-blue-dark); font-size:0.95rem;">Interaktive Greyline-Karte (Echtzeit &amp; Zeitreise)</strong>
+              <div class="muted" style="font-size:0.79rem; font-style:italic;">(... wenn Greyline-Ausbreitung so funktioniert wie fast alle glauben ...)</div>
               <div class="muted" id="glReadout" style="font-size:0.82rem;">Berechne Sonnenstand...</div>
             </div>
             <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
@@ -1192,14 +1193,15 @@
 
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:0.85rem; margin-top:0.75rem; font-size:0.83rem;">
             <label style="display:grid; gap:0.25rem;">
-              <span style="display:flex; justify-content:space-between;"><strong>Datum (Tag im Jahr):</strong> <span id="glDateLabel">–</span></span>
-              <input type="range" id="glDaySlider" min="1" max="365" value="22" style="width:100%; accent-color:var(--darc-blue);" />
+              <span style="display:flex; justify-content:space-between;"><strong>Datum (−3M bis +1J):</strong> <span id="glDateLabel">–</span></span>
+              <input type="range" id="glDaySlider" min="-92" max="365" value="0" style="width:100%; accent-color:var(--darc-blue);" />
             </label>
             <label style="display:grid; gap:0.25rem;">
               <span style="display:flex; justify-content:space-between;"><strong>Uhrzeit (UTC):</strong> <span id="glTimeLabel">–</span></span>
               <input type="range" id="glMinSlider" min="0" max="1439" value="720" style="width:100%; accent-color:var(--solar-amber);" />
             </label>
           </div>
+
         </div>
       </section>
 
@@ -1540,8 +1542,13 @@
       const liveBtn = document.getElementById('glLiveBtn');
       const y30lBtn = document.getElementById('gl3y0lBtn');
 
+      const MIN_OFFSET_DAYS = -92; // ca. 3 Monate zurück
+      const MAX_OFFSET_DAYS = 365; // 1 Jahr in die Zukunft
+      daySlider.min = String(MIN_OFFSET_DAYS);
+      daySlider.max = String(MAX_OFFSET_DAYS);
+
       let isLive = true;
-      let refYear = new Date().getUTCFullYear();
+      let anchorUtcMidnight = getTodayUtcMidnight();
 
       const bgImg = new Image();
       let bgReady = false;
@@ -1554,6 +1561,11 @@
         { name: '3Y0 Bouvet', lat: -54.42, lon: 3.37, color: '#f59e0b' }
       ];
 
+      function getTodayUtcMidnight() {
+        const now = new Date();
+        return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      }
+
       function toRad(deg) { return deg * Math.PI / 180; }
       function toDeg(rad) { return rad * 180 / Math.PI; }
 
@@ -1562,6 +1574,12 @@
           x: ((lon + 180) / 360) * w,
           y: ((90 - lat) / 180) * h
         };
+      }
+
+      function getDayOfYearUtc(dateObj) {
+        const start = Date.UTC(dateObj.getUTCFullYear(), 0, 0);
+        const cur = Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate());
+        return Math.floor((cur - start) / 86400000);
       }
 
       function getSubsolarPoint(dayOfYear, utcMinutes) {
@@ -1618,11 +1636,20 @@
       function renderGreyline() {
         const w = canvas.width;
         const h = canvas.height;
-        const day = Number(daySlider.value);
+        const offsetDays = Number(daySlider.value);
         const mins = Number(minSlider.value);
-        const sun = getSubsolarPoint(day, mins);
 
-        const d = new Date(Date.UTC(refYear, 0, day, Math.floor(mins / 60), mins % 60));
+        const targetDate = new Date(anchorUtcMidnight + offsetDays * 86400000);
+        const dayOfYear = getDayOfYearUtc(targetDate);
+        const sun = getSubsolarPoint(dayOfYear, mins);
+
+        const d = new Date(Date.UTC(
+          targetDate.getUTCFullYear(),
+          targetDate.getUTCMonth(),
+          targetDate.getUTCDate(),
+          Math.floor(mins / 60),
+          mins % 60
+        ));
         const dateStr = d.toLocaleDateString('de-DE', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
         const timeStr = d.toISOString().slice(11, 16) + ' UTC';
         dateLabel.textContent = dateStr;
@@ -1705,12 +1732,9 @@
 
       function setToNow() {
         const now = new Date();
-        refYear = now.getUTCFullYear();
-        const start = new Date(Date.UTC(refYear, 0, 0));
-        const day = Math.floor((now - start) / 86400000);
-        const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
-        daySlider.value = Math.max(1, Math.min(365, day));
-        minSlider.value = mins;
+        anchorUtcMidnight = getTodayUtcMidnight();
+        daySlider.value = '0';
+        minSlider.value = String(now.getUTCHours() * 60 + now.getUTCMinutes());
         isLive = true;
         liveBtn.classList.add('btn-primary');
         renderGreyline();
@@ -1732,9 +1756,11 @@
       y30lBtn.addEventListener('click', () => {
         isLive = false;
         liveBtn.classList.remove('btn-primary');
-        refYear = 2027;
-        daySlider.value = 22;
-        minSlider.value = 18 * 60;
+        anchorUtcMidnight = getTodayUtcMidnight();
+        const targetUtc = Date.UTC(2027, 0, 22); // 22.01.2027
+        const diffDays = Math.round((targetUtc - anchorUtcMidnight) / 86400000);
+        daySlider.value = String(Math.max(MIN_OFFSET_DAYS, Math.min(MAX_OFFSET_DAYS, diffDays)));
+        minSlider.value = String(18 * 60);
         renderGreyline();
       });
 
@@ -1746,4 +1772,3 @@
   </script>
 </body>
 </html>
-```[cite: 8]
