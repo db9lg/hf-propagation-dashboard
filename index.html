@@ -509,6 +509,75 @@
     .band-pill-good { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
     .band-pill-mid  { background: #fef9c3; color: #713f12; border-color: #fef08a; }
     .band-pill-off  { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }    
+
+        .eu-iono-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .eu-iono-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 1120px) {
+      .eu-iono-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .eu-iono-grid { grid-template-columns: 1fr; }
+    }
+    .iono-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .iono-card.is-stale {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+    .iono-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .iono-title {
+      font-weight: 700;
+      color: var(--darc-blue-dark);
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+    .iono-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .iono-muf {
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .iono-muf.stale,
+    .iono-muf.missing {
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+    .iono-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
   </style>
 </head>
 <body>
@@ -636,6 +705,16 @@
             </div>
           </div>
           <a class="btn" href="./3y0l.html">3Y0L-Bereich öffnen →</a>
+        </div>
+      </section>
+
+      <section class="card" id="eu-ionosonden">
+        <div class="eu-iono-head">
+          <h2 class="section-title" style="margin:0;">Europäische Ionosonden · Live-MUF(3000)</h2>
+          <span class="muted" id="euIonoMeta">Warte auf muf3k-global.json...</span>
+        </div>
+        <div class="eu-iono-grid" id="euIonosondesGrid">
+          <div class="muted">Lade Stationsdaten...</div>
         </div>
       </section>
 
@@ -767,6 +846,76 @@
     let isPlaying = true;
     let elapsedMs = 0;
     let lastTick = performance.now();
+
+        function formatAgeLabel(ageMinutes, isStale, status) {
+      if (status === 'missing' || ageMinutes == null) return 'Kein Wert';
+      const ageText = ageMinutes < 60
+        ? `${ageMinutes} min`
+        : `${(ageMinutes / 60).toFixed(1).replace('.', ',')} h`;
+      return isStale ? `Alt · ${ageText}` : `Aktuell · ${ageText}`;
+    }
+
+    function formatUtcShort(isoStr) {
+      if (!isoStr) return '–';
+      const m = String(isoStr).match(/T(\d{2}:\d{2})/);
+      return m ? `${m[1]} UTC` : String(isoStr);
+    }
+
+    function renderEuropeIonosondes() {
+      const grid = document.getElementById('euIonosondesGrid');
+      const meta = document.getElementById('euIonoMeta');
+      if (!grid) return;
+
+      const entry = cache.get('./data/online/muf3k-global.json');
+      const json = entry && !entry.error ? entry.json : null;
+
+      if (!json) {
+        grid.innerHTML = '<div class="muted">Keine Daten aus <code>muf3k-global.json</code> verfügbar.</div>';
+        if (meta) meta.textContent = 'Offline / Fehler';
+        return;
+      }
+
+      const stations = Array.isArray(json.europe_stations) ? json.europe_stations : [];
+      if (!stations.length) {
+        grid.innerHTML = '<div class="muted">Noch kein <code>europe_stations</code>-Array in <code>muf3k-global.json</code> vorhanden.</div>';
+        if (meta) meta.textContent = `Stand: ${extractTimestamp(json) ?? 'unbekannt'}`;
+        return;
+      }
+
+      const staleLimit = Number(json.stale_after_minutes || 120);
+      const freshCount = stations.filter(s => !s.is_stale && s.muf3000 != null).length;
+      if (meta) {
+        const maxTxt = json.europe_max_muf != null ? ` · Max EU: ${Number(json.europe_max_muf).toFixed(1)} MHz` : '';
+        meta.textContent = `${freshCount}/${stations.length} aktuell (Limit ${staleLimit} min)${maxTxt}`;
+      }
+
+      grid.innerHTML = stations.map((st) => {
+        const isStale = Boolean(st.is_stale);
+        const hasMuf = typeof st.muf3000 === 'number';
+        const mufText = hasMuf ? `MUF(3000): ${st.muf3000.toFixed(1)} MHz` : 'MUF(3000): –';
+        const fof2Text = typeof st.fof2 === 'number' ? `f₀F₂: ${st.fof2.toFixed(1)} MHz` : 'f₀F₂: –';
+        const ageBadge = formatAgeLabel(st.age_minutes, isStale, st.status);
+        const badgeCls = isStale || !hasMuf ? 'err' : 'ok';
+        const mufCls = !hasMuf ? 'missing' : (isStale ? 'stale' : '');
+
+        return `
+          <article class="iono-card ${isStale ? 'is-stale' : ''}">
+            <div class="iono-top">
+              <div>
+                <div class="iono-title">${st.name || st.station || '–'}</div>
+                <div class="iono-sub">${st.region || ''} · ${st.station || ''}</div>
+              </div>
+              <span class="badge ${badgeCls}">${ageBadge}</span>
+            </div>
+            <div class="iono-muf ${mufCls}">${mufText}</div>
+            <div class="iono-meta">
+              <span>${fof2Text}</span>
+              <span>${formatUtcShort(st.time)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
     function extractTimestamp(data) {
       if (!data || typeof data !== 'object') return null;
@@ -978,6 +1127,7 @@
     async function init() {
       await Promise.all([renderStatusCards(), renderMaps()]);
       renderInspector();
+      renderEuropeIonosondes();
     }
 
     document.getElementById('reloadBtn').addEventListener('click', init);
