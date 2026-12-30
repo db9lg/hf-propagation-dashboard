@@ -1,7 +1,7 @@
 {
   "source": "http://dk0wcy.de/magnetogram/",
   "latest": {
-    "time": "2026-12-30T07:21:00+00:00",
+    "time": "2026-12-30T08:21:00+00:00",
     "observed_utc": null,
     "planetary_a": 16,
     "kiel_a": 21,
@@ -15,7 +15,7 @@
   },
   "data": [
     {
-      "time": "2026-12-30T07:21:00+00:00",
+      "time": "2026-12-30T08:21:00+00:00",
       "observed_utc": null,
       "planetary_a": 16,
       "kiel_a": 21,
@@ -81,5 +81,5 @@
     }
   ],
   "rows": 5,
-  "updated_at_utc": "2026-12-30T07:21:35.662740+00:00"
+  "updated_at_utc": "2026-12-30T08:21:22.625675+00:00"
 }
