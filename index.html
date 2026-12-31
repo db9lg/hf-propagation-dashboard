@@ -746,6 +746,7 @@
           <summary>Baken &amp; WSPR</summary>
           <div class="nav-links">
             <a href="#wspr-radar">WSPR-Radar <span>Live</span></a>
+            <a href="#korrelation">3-Werte-Verlauf <span>Live</span></a>
             <a href="#inspektor" data-select-source="./data/online/wspr_1h_DL.json">WSPR 1h DL <span>JSON</span></a>
             <a href="#inspektor" data-select-source="./data/online/dk0wcy.json">DK0WCY Beacon <span>JSON</span></a>
             <a href="#inspektor" data-select-source="./data/online/wspr_3y0l.json">3Y0L WSPR <span>JSON</span></a>
@@ -924,7 +925,7 @@
         </div>
       </section>
 
-            <section class="card" id="korrelation">
+      <section class="card" id="korrelation">
         <div class="eu-iono-head">
           <h2 class="section-title" style="margin:0;">3-Werte-Verlauf &amp; Abhängigkeiten</h2>
           <span class="muted" id="corrMeta">Warte auf propagation_corr.json...</span>
@@ -1083,6 +1084,7 @@
     let elapsedMs = 0;
     let lastTick = performance.now();
     let wsprRadarData = null;
+    let corrData = null;
 
     function formatAgeLabel(ageMinutes, isStale, status) {
       if (status === 'missing' || ageMinutes == null) return 'Kein Wert';
@@ -1638,7 +1640,12 @@
     }
 
     async function init() {
-      await Promise.all([renderStatusCards(), renderMaps(), renderWsprRadar()]);
+      await Promise.all([
+        renderStatusCards(),
+        renderMaps(),
+        renderWsprRadar(),
+        renderPropagationCorr()
+      ]);
       renderInspector();
       renderEuropeIonosondes();
       renderJuliusruhCharts();
@@ -1656,8 +1663,6 @@
       const subject = encodeURIComponent('HF Propagation Dashboard');
       window.location.href = `mailto:${user}${at}${host}?subject=${subject}`;
     });
-
-    let corrData = null;
 
     function pearsonJs(xs, ys) {
       const pairs = [];
@@ -1840,6 +1845,3 @@
   </script>
 </body>
 </html>
-```[cite: 18]
-
-Hinweis: Die ausklappbaren Sektor-Tabellen erscheinen, sobald `wspr_radar_dl.json` das Feld `top_sectors` enthält (also nach dem nächsten Lauf von `scripte/build_wspr_radar.py`).

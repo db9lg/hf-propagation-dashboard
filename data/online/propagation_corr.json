@@ -1,0 +1,15 @@
+{
+  "window_hours": 24,
+  "points": 0,
+  "labels": [],
+  "series": {
+    "muf3000": [],
+    "fof2": [],
+    "wspr_spots": []
+  },
+  "correlations": {
+    "muf3000_vs_wspr_spots": null,
+    "fof2_vs_wspr_spots": null,
+    "muf3000_vs_fof2": null
+  }
+}
