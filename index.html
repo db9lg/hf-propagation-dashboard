@@ -508,9 +508,9 @@
     }
     .band-pill-good { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
     .band-pill-mid  { background: #fef9c3; color: #713f12; border-color: #fef08a; }
-    .band-pill-off  { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }    
+    .band-pill-off  { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
 
-        .eu-iono-head {
+    .eu-iono-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -582,6 +582,56 @@
       color: var(--muted);
     }
 
+    /* WSPR-Radar */
+    .wspr-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+    .wspr-pill {
+      background: var(--darc-blue-soft);
+      color: var(--darc-blue-dark);
+      border: 1px solid #cdddec;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+    .wspr-slider-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid #d5e3f2;
+      border-radius: 8px;
+    }
+    .wspr-radar-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.5fr) minmax(240px, 0.9fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .wspr-radar-grid { grid-template-columns: 1fr; }
+    }
+    .wspr-top-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+    }
+    .wspr-top-table th {
+      background: var(--darc-blue);
+      color: #fff;
+      padding: 5px 6px;
+    }
+    .wspr-top-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #eef2f6;
+    }
   </style>
 </head>
 <body>
@@ -635,6 +685,7 @@
         <details class="nav-group">
           <summary>Baken &amp; WSPR</summary>
           <div class="nav-links">
+            <a href="#wspr-radar">WSPR-Radar <span>Live</span></a>
             <a href="#inspektor" data-select-source="./data/online/wspr_1h_DL.json">WSPR 1h DL <span>JSON</span></a>
             <a href="#inspektor" data-select-source="./data/online/dk0wcy.json">DK0WCY Beacon <span>JSON</span></a>
             <a href="#inspektor" data-select-source="./data/online/wspr_3y0l.json">3Y0L WSPR <span>JSON</span></a>
@@ -759,6 +810,43 @@
         </div>
       </section>
 
+      <section class="card" id="wspr-radar">
+        <div class="eu-iono-head">
+          <h2 class="section-title" style="margin:0;">WSPR-Radar ab Deutschland (Senden aus DL, letzte 1h)</h2>
+          <span class="muted" id="wsprRadarMeta">Warte auf wspr_radar_dl.json...</span>
+        </div>
+        <div class="wspr-pills" id="wsprRadarPills"></div>
+
+        <div class="wspr-slider-bar">
+          <label for="wspr-band-slider" style="font-weight:700;color:var(--darc-blue-dark);font-size:0.9rem;">AFU-Band:</label>
+          <input id="wspr-band-slider" type="range" min="0" max="0" value="0" step="1" style="flex:1 1 220px;" />
+          <span id="wspr-band-label" style="min-width:130px;font-weight:700;color:var(--darc-blue);font-size:0.92rem;">Alle (Top-Band)</span>
+        </div>
+
+        <div class="wspr-radar-grid">
+          <canvas id="wspr-radar-canvas" width="760" height="680" style="width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;"></canvas>
+          <div>
+            <div style="font-weight:700;color:var(--darc-blue-dark);font-size:0.92rem;margin-bottom:0.35rem;">aktuelles TOP-Band</div>
+            <table class="wspr-top-table">
+              <thead>
+                <tr>
+                  <th>Band</th>
+                  <th style="text-align:right;">Min</th>
+                  <th style="text-align:right;">Median</th>
+                  <th style="text-align:right;">Max</th>
+                  <th style="text-align:right;">n</th>
+                </tr>
+              </thead>
+              <tbody id="wsprRadarTopBody">
+                <tr><td colspan="5" class="muted" style="text-align:center;padding:0.75rem;">Lade Radar-Daten...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:0.55rem;">
+          Quelle: <code>./data/online/wspr_radar_dl.json</code> (erzeugt durch <code>scripte/build_wspr_radar.py</code>)
+        </div>
+      </section>
 
       <section class="card" id="rotator">
         <div class="rotator-head">
@@ -888,8 +976,9 @@
     let isPlaying = true;
     let elapsedMs = 0;
     let lastTick = performance.now();
+    let wsprRadarData = null;
 
-        function formatAgeLabel(ageMinutes, isStale, status) {
+    function formatAgeLabel(ageMinutes, isStale, status) {
       if (status === 'missing' || ageMinutes == null) return 'Kein Wert';
       const ageText = ageMinutes < 60
         ? `${ageMinutes} min`
@@ -923,13 +1012,154 @@
       }
     }
 
+    function formatKm(val) {
+      return `${Math.round(Number(val) || 0).toLocaleString('de-DE')} km`;
+    }
+
+    function drawWsprRadar(mode) {
+      const canvas = document.getElementById('wspr-radar-canvas');
+      if (!canvas || !wsprRadarData) return;
+      const ctx = canvas.getContext('2d');
+      const data = wsprRadarData;
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 12;
+      const maxR = Math.min(cx, cy) - 56;
+      const rings = (data.max_radius_km || 4000) / (data.ring_step_km || 500);
+      const dirs = {
+        0: 'N (0°)', 30: '30°', 60: '60°', 90: 'O (90°)',
+        120: '120°', 150: '150°', 180: 'S (180°)', 210: '210°',
+        240: '240°', 270: 'W (270°)', 300: '300°', 330: '330°'
+      };
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cells = (data.cells_by_band && data.cells_by_band[mode]) || [];
+
+      for (let s = 0; s < 12; s++) {
+        const a0 = ((s * 30 - 15 - 90) * Math.PI) / 180;
+        const a1 = ((s * 30 + 15 - 90) * Math.PI) / 180;
+        for (let r = 0; r < rings; r++) {
+          const r0 = (r / rings) * maxR;
+          const r1 = ((r + 1) / rings) * maxR;
+          const cell = cells.find(c => c.sector === s && c.ring === r);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r1, a0, a1);
+          ctx.arc(cx, cy, r0, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = cell ? cell.color : '#f4f6f9';
+          ctx.globalAlpha = cell ? Math.min(0.92, 0.58 + 0.32 * Math.log1p(cell.count) / Math.log1p(25)) : 1.0;
+          ctx.fill();
+          ctx.globalAlpha = 1.0;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          if (cell) {
+            const midA = ((s * 30 - 90) * Math.PI) / 180;
+            const midR = (r0 + r1) / 2;
+            const tx = cx + Math.cos(midA) * midR;
+            const ty = cy + Math.sin(midA) * midR;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(mode === 'ALL' ? `${cell.band} (${cell.count})` : `${cell.count}`, tx, ty);
+          }
+        }
+      }
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      for (let r = 1; r <= rings; r++) {
+        const rad = (r / rings) * maxR;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#1f4e78';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${(r * (data.ring_step_km || 500)).toLocaleString('de-DE')} km`, cx, cy - rad - 4);
+      }
+
+      ctx.fillStyle = '#1f4e78';
+      ctx.font = 'bold 13px sans-serif';
+      for (let deg = 0; deg < 360; deg += 30) {
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const lx = cx + Math.cos(rad) * (maxR + 28);
+        const ly = cy + Math.sin(rad) * (maxR + 28);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dirs[deg] || `${deg}°`, lx, ly);
+      }
+    }
+
+    function updateWsprRadarMode() {
+      if (!wsprRadarData) return;
+      const slider = document.getElementById('wspr-band-slider');
+      const label = document.getElementById('wspr-band-label');
+      const modes = wsprRadarData.band_modes || ['ALL'];
+      const mode = modes[Number(slider.value)] || 'ALL';
+      if (label) {
+        label.textContent = mode === 'ALL' ? 'Alle (Top-Band)' : `Band ${mode}`;
+      }
+      drawWsprRadar(mode);
+    }
+
+    async function renderWsprRadar() {
+      const meta = document.getElementById('wsprRadarMeta');
+      const pills = document.getElementById('wsprRadarPills');
+      const tbody = document.getElementById('wsprRadarTopBody');
+      const slider = document.getElementById('wspr-band-slider');
+
+      try {
+        const res = await fetch(`./data/online/wspr_radar_dl.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        wsprRadarData = await res.json();
+      } catch (err) {
+        if (meta) meta.textContent = 'Noch keine wspr_radar_dl.json verfügbar';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;padding:0.75rem;">Bitte <code>scripte/build_wspr_radar.py</code> ausführen.</td></tr>';
+        return;
+      }
+
+      const data = wsprRadarData;
+      const stats = Array.isArray(data.band_stats) ? data.band_stats : [];
+      const modes = Array.isArray(data.band_modes) && data.band_modes.length ? data.band_modes : ['ALL'];
+
+      if (meta) {
+        meta.textContent = `${data.total_spots || 0} Spots · Stand: ${data.updated_local || '–'}`;
+      }
+      if (pills) {
+        pills.innerHTML = stats.map(st =>
+          `<span class="wspr-pill"><strong>${st.band}:</strong> ${Math.round(st.min_km).toLocaleString('de-DE')}–${formatKm(st.max_km)} (Median ${formatKm(st.median_km)}, n=${st.n})</span>`
+        ).join('');
+      }
+      if (tbody) {
+        tbody.innerHTML = stats.length
+          ? stats.map(st => `
+              <tr>
+                <td style="background:${st.color};color:#fff;font-weight:700;text-align:center;">${st.band}</td>
+                <td style="text-align:right;">${formatKm(st.min_km)}</td>
+                <td style="text-align:right;">${formatKm(st.median_km)}</td>
+                <td style="text-align:right;">${formatKm(st.max_km)}</td>
+                <td style="text-align:right;">${st.n}</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5" class="muted" style="text-align:center;padding:0.75rem;">Keine Spots gefunden.</td></tr>';
+      }
+      if (slider) {
+        slider.max = String(Math.max(0, modes.length - 1));
+        if (Number(slider.value) > modes.length - 1) slider.value = '0';
+      }
+      updateWsprRadarMode();
+    }
+
     function formatUtcShort(isoStr) {
       if (!isoStr) return '–';
       const m = String(isoStr).match(/T(\d{2}:\d{2})/);
       return m ? `${m[1]} UTC` : String(isoStr);
     }
 
-        function renderEuropeIonosondes() {
+    function renderEuropeIonosondes() {
       const grid = document.getElementById('euIonosondesGrid');
       const meta = document.getElementById('euIonoMeta');
       const mapImg = document.getElementById('euIonoMapImg');
@@ -1207,8 +1437,13 @@
       link.addEventListener('click', () => renderSlide(Number(link.dataset.slide)));
     });
 
+    const wsprSlider = document.getElementById('wspr-band-slider');
+    if (wsprSlider) {
+      wsprSlider.addEventListener('input', updateWsprRadarMode);
+    }
+
     async function init() {
-      await Promise.all([renderStatusCards(), renderMaps()]);
+      await Promise.all([renderStatusCards(), renderMaps(), renderWsprRadar()]);
       renderInspector();
       renderEuropeIonosondes();
       renderJuliusruhCharts();
