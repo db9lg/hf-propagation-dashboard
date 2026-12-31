@@ -1,11 +1,19 @@
 {
   "window_hours": 24,
-  "points": 0,
-  "labels": [],
+  "points": 1,
+  "labels": [
+    "31.12 16:00"
+  ],
   "series": {
-    "muf3000": [],
-    "fof2": [],
-    "wspr_spots": []
+    "muf3000": [
+      13.166
+    ],
+    "fof2": [
+      3.75
+    ],
+    "wspr_spots": [
+      17502
+    ]
   },
   "correlations": {
     "muf3000_vs_wspr_spots": null,
