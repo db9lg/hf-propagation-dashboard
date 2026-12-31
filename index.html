@@ -786,7 +786,7 @@
         <article class="band-card">
           <div class="band-card-head">Band 17/15</div>
           <div class="band-card-body">
-            <div class="band-pill band-pill-good"><span>☀ <strong>Tag:</strong> Gut</span></div>
+            <div class="band-pill band-pill-mid"><span>☀ <strong>Tag:</strong> Mittel</span></div>
             <div class="band-pill band-pill-off"><span>☾ <strong>Nacht:</strong> Geschlossen</span></div>
           </div>
         </article>
@@ -922,6 +922,36 @@
         <div class="muted" style="margin-top:0.55rem;">
           Quelle: <code>./data/online/wspr_radar_dl.json</code> (erzeugt durch <code>scripte/build_wspr_radar.py</code>)
         </div>
+      </section>
+
+            <section class="card" id="korrelation">
+        <div class="eu-iono-head">
+          <h2 class="section-title" style="margin:0;">3-Werte-Verlauf &amp; Abhängigkeiten</h2>
+          <span class="muted" id="corrMeta">Warte auf propagation_corr.json...</span>
+        </div>
+
+        <div class="controls" id="corrControls" style="margin-bottom:0.65rem;">
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <input type="checkbox" class="corr-toggle" data-key="muf3000" checked />
+            <span style="color:#004687;font-weight:700;">MUF(3000)</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <input type="checkbox" class="corr-toggle" data-key="fof2" checked />
+            <span style="color:#d97706;font-weight:700;">foF2</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <input type="checkbox" class="corr-toggle" data-key="wspr_spots" checked />
+            <span style="color:#15803d;font-weight:700;">WSPR Spots (DL)</span>
+          </label>
+          <span class="muted" id="corrStats" style="margin-left:auto;"></span>
+        </div>
+
+        <canvas
+          id="corrCanvas"
+          width="1100"
+          height="360"
+          style="width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#fff;display:block;"
+        ></canvas>
       </section>
 
       <section class="card" id="rotator">
@@ -1625,6 +1655,182 @@
       const at = String.fromCharCode(64);
       const subject = encodeURIComponent('HF Propagation Dashboard');
       window.location.href = `mailto:${user}${at}${host}?subject=${subject}`;
+    });
+
+    let corrData = null;
+
+    function pearsonJs(xs, ys) {
+      const pairs = [];
+      for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+        if (typeof xs[i] === 'number' && Number.isFinite(xs[i]) && typeof ys[i] === 'number' && Number.isFinite(ys[i])) {
+          pairs.push([xs[i], ys[i]]);
+        }
+      }
+      if (pairs.length < 3) return null;
+      const mx = pairs.reduce((s, p) => s + p[0], 0) / pairs.length;
+      const my = pairs.reduce((s, p) => s + p[1], 0) / pairs.length;
+      let num = 0, dx = 0, dy = 0;
+      for (const [a, b] of pairs) {
+        num += (a - mx) * (b - my);
+        dx += (a - mx) ** 2;
+        dy += (b - my) ** 2;
+      }
+      if (!dx || !dy) return null;
+      return (num / Math.sqrt(dx * dy)).toFixed(3);
+    }
+
+    function drawCorrChart() {
+      const canvas = document.getElementById('corrCanvas');
+      const statsEl = document.getElementById('corrStats');
+      if (!canvas || !corrData) return;
+
+      const ctx = canvas.getContext('2d');
+      const labels = Array.isArray(corrData.labels) ? corrData.labels : [];
+      const seriesMap = corrData.series || {};
+
+      const activeKeys = Array.from(document.querySelectorAll('.corr-toggle:checked'))
+        .map(el => el.dataset.key);
+
+      const metaConfig = {
+        muf3000:    { label: 'MUF(3000)', color: '#004687', axis: 'left',  dash: [] },
+        fof2:       { label: 'foF2',      color: '#d97706', axis: 'left',  dash: [] },
+        wspr_spots: { label: 'WSPR Spots',color: '#15803d', axis: 'right', dash: [6, 4] }
+      };
+
+      const pad = { top: 24, right: 64, bottom: 44, left: 58 };
+      const w = canvas.width - pad.left - pad.right;
+      const h = canvas.height - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!labels.length || !activeKeys.length) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          !labels.length ? 'Noch keine Zeitreihenpunkte vorhanden.' : 'Bitte mindestens eine Checkbox aktivieren.',
+          canvas.width / 2,
+          canvas.height / 2
+        );
+        if (statsEl) statsEl.textContent = '';
+        return;
+      }
+
+      const leftVals = [];
+      const rightVals = [];
+      for (const k of activeKeys) {
+        const vals = seriesMap[k] || [];
+        for (const v of vals) {
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            if (metaConfig[k].axis === 'left') leftVals.push(v);
+            else rightVals.push(v);
+          }
+        }
+      }
+
+      const makeRange = (arr) => {
+        if (!arr.length) return [0, 1];
+        let min = Math.min(...arr);
+        let max = Math.max(...arr);
+        if (min === max) { min -= 1; max += 1; }
+        const margin = (max - min) * 0.1;
+        return [min - margin, max + margin];
+      };
+      const [lMin, lMax] = makeRange(leftVals);
+      const [rMin, rMax] = makeRange(rightVals);
+
+      // Gitternetz
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (h * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + w, y);
+        ctx.stroke();
+
+        if (leftVals.length) {
+          const val = lMax - ((lMax - lMin) * i) / 4;
+          ctx.fillStyle = '#004687';
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(val.toFixed(1), pad.left - 8, y + 4);
+        }
+        if (rightVals.length) {
+          const val = rMax - ((rMax - rMin) * i) / 4;
+          ctx.fillStyle = '#15803d';
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(Math.round(val).toLocaleString('de-DE'), pad.left + w + 8, y + 4);
+        }
+      }
+
+      // X-Labels
+      const step = Math.max(1, Math.floor(labels.length / 8));
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < labels.length; i += step) {
+        const x = pad.left + (labels.length === 1 ? w / 2 : (w * i) / (labels.length - 1));
+        ctx.fillText(labels[i], x, pad.top + h + 22);
+      }
+
+      // Kurven zeichnen
+      for (const k of activeKeys) {
+        const cfg = metaConfig[k];
+        const vals = seriesMap[k] || [];
+        const isRight = cfg.axis === 'right';
+        const minV = isRight ? rMin : lMin;
+        const maxV = isRight ? rMax : lMax;
+
+        ctx.save();
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash(cfg.dash);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < labels.length; i++) {
+          const v = vals[i];
+          if (typeof v !== 'number' || !Number.isFinite(v)) {
+            started = false;
+            continue;
+          }
+          const x = pad.left + (labels.length === 1 ? w / 2 : (w * i) / (labels.length - 1));
+          const y = pad.top + h - ((v - minV) / (maxV - minV)) * h;
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Korrelation für aktive Paare
+      const pairs = [];
+      for (let i = 0; i < activeKeys.length; i++) {
+        for (let j = i + 1; j < activeKeys.length; j++) {
+          const a = activeKeys[i], b = activeKeys[j];
+          const r = pearsonJs(seriesMap[a] || [], seriesMap[b] || []);
+          pairs.push(`r(${metaConfig[a].label}, ${metaConfig[b].label}) = ${r ?? '–'}`);
+        }
+      }
+      if (statsEl) statsEl.textContent = pairs.join(' · ');
+    }
+
+    async function renderPropagationCorr() {
+      const meta = document.getElementById('corrMeta');
+      try {
+        const res = await fetch(`./data/online/propagation_corr.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        corrData = await res.json();
+        if (meta) meta.textContent = `${corrData.points || 0} Punkte · Fenster: ${corrData.window_hours || 24}h`;
+        drawCorrChart();
+      } catch (_) {
+        if (meta) meta.textContent = 'Noch keine propagation_corr.json verfügbar';
+      }
+    }
+
+    document.querySelectorAll('.corr-toggle').forEach(cb => {
+      cb.addEventListener('change', drawCorrChart);
     });
 
     initDots();
