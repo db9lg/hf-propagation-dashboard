@@ -632,6 +632,66 @@
       padding: 4px 6px;
       border-bottom: 1px solid #eef2f6;
     }
+    .wspr-legend-box {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 0.79rem;
+    }
+    .wspr-legend-items {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.28rem 0.6rem;
+      margin-top: 0.45rem;
+    }
+    .wspr-legend-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+    .wspr-sectors {
+      margin-top: 1.15rem;
+    }
+    .wspr-sectors details {
+      border: 1px solid #d5e3f2;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+    }
+    .wspr-sectors summary {
+      cursor: pointer;
+      padding: 0.5rem 0.75rem;
+      font-weight: 700;
+      color: var(--darc-blue-dark);
+      font-size: 0.9rem;
+    }
+    .wspr-sector-wrap {
+      padding: 0.55rem 0.75rem 0.75rem;
+      background: #fff;
+      overflow-x: auto;
+    }
+    .wspr-sector-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .wspr-sector-table th {
+      background: #eef4fa;
+      color: var(--darc-blue-dark);
+      padding: 0.36rem 0.45rem;
+      border-bottom: 2px solid #cdddec;
+      text-align: left;
+    }
+    .wspr-sector-table td {
+      padding: 0.3rem 0.45rem;
+      border-bottom: 1px solid #eef2f6;
+    }
   </style>
 </head>
 <body>
@@ -841,8 +901,24 @@
                 <tr><td colspan="5" class="muted" style="text-align:center;padding:0.75rem;">Lade Radar-Daten...</td></tr>
               </tbody>
             </table>
+
+            <div class="wspr-legend-box">
+              <div style="font-weight:700;color:var(--darc-blue-dark);">Legende</div>
+              <div class="muted" id="wsprRadarModeHint" style="margin-top:0.2rem;">
+                „Alle (Top-Band)“ färbt jede Zelle nach dem höchsten aktiven Band. Beim Einzelband-Slider zählt nur das gewählte Band.
+              </div>
+              <div class="wspr-legend-items" id="wsprRadarLegend"></div>
+            </div>
           </div>
         </div>
+
+        <div class="wspr-sectors" id="wsprRadarSectorsWrap" hidden>
+          <h3 style="margin:0 0 0.55rem 0;font-size:1rem;color:var(--darc-blue-dark);">
+            Weiteste Verbindungen pro Band und Sektor (Senden aus DL, letzte 1h)
+          </h3>
+          <div id="wsprRadarSectors"></div>
+        </div>
+
         <div class="muted" style="margin-top:0.55rem;">
           Quelle: <code>./data/online/wspr_radar_dl.json</code> (erzeugt durch <code>scripte/build_wspr_radar.py</code>)
         </div>
@@ -1026,6 +1102,7 @@
       const cy = canvas.height / 2 + 12;
       const maxR = Math.min(cx, cy) - 56;
       const rings = (data.max_radius_km || 4000) / (data.ring_step_km || 500);
+      const sectorRad = (30 * Math.PI) / 180;
       const dirs = {
         0: 'N (0°)', 30: '30°', 60: '60°', 90: 'O (90°)',
         120: '120°', 150: '150°', 180: 'S (180°)', 210: '210°',
@@ -1034,6 +1111,7 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const cells = (data.cells_by_band && data.cells_by_band[mode]) || [];
+      const cellMap = new Map(cells.map(c => [`${c.sector}:${c.ring}`, c]));
 
       for (let s = 0; s < 12; s++) {
         const a0 = ((s * 30 - 15 - 90) * Math.PI) / 180;
@@ -1041,29 +1119,42 @@
         for (let r = 0; r < rings; r++) {
           const r0 = (r / rings) * maxR;
           const r1 = ((r + 1) / rings) * maxR;
-          const cell = cells.find(c => c.sector === s && c.ring === r);
+          const cell = cellMap.get(`${s}:${r}`);
           ctx.beginPath();
           ctx.arc(cx, cy, r1, a0, a1);
           ctx.arc(cx, cy, r0, a1, a0, true);
           ctx.closePath();
           ctx.fillStyle = cell ? cell.color : '#f4f6f9';
-          ctx.globalAlpha = cell ? Math.min(0.92, 0.58 + 0.32 * Math.log1p(cell.count) / Math.log1p(25)) : 1.0;
+          ctx.globalAlpha = cell ? Math.min(0.93, 0.62 + 0.30 * Math.log1p(cell.count) / Math.log1p(25)) : 1.0;
           ctx.fill();
           ctx.globalAlpha = 1.0;
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 1.0;
           ctx.stroke();
 
           if (cell) {
             const midA = ((s * 30 - 90) * Math.PI) / 180;
             const midR = (r0 + r1) / 2;
-            const tx = cx + Math.cos(midA) * midR;
-            const ty = cy + Math.sin(midA) * midR;
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(mode === 'ALL' ? `${cell.band} (${cell.count})` : `${cell.count}`, tx, ty);
+            const arcLen = midR * sectorRad;
+            const ringThick = r1 - r0;
+            const text = mode === 'ALL'
+              ? (arcLen >= 48 && ringThick >= 22 ? `${cell.band} (${cell.count})` : (ringThick >= 18 ? `${cell.count}` : ''))
+              : (arcLen >= 26 && ringThick >= 18 ? `${cell.count}` : '');
+
+            if (text) {
+              const tx = cx + Math.cos(midA) * midR;
+              const ty = cy + Math.sin(midA) * midR;
+              ctx.save();
+              ctx.font = r < 2 ? 'bold 8.5px sans-serif' : 'bold 9.5px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.lineWidth = 2.4;
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+              ctx.strokeText(text, tx, ty);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(text, tx, ty);
+              ctx.restore();
+            }
           }
         }
       }
@@ -1076,9 +1167,9 @@
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = '#1f4e78';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 10.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${(r * (data.ring_step_km || 500)).toLocaleString('de-DE')} km`, cx, cy - rad - 4);
+        ctx.fillText(`${(r * (data.ring_step_km || 500)).toLocaleString('de-DE')} km`, cx, cy - rad - 3);
       }
 
       ctx.fillStyle = '#1f4e78';
@@ -1093,16 +1184,89 @@
       }
     }
 
+    function renderWsprRadarLegend() {
+      const box = document.getElementById('wsprRadarLegend');
+      if (!box || !wsprRadarData) return;
+      const colors = wsprRadarData.band_colors || {};
+      const stats = Array.isArray(wsprRadarData.band_stats) ? wsprRadarData.band_stats : [];
+      const order = stats.length ? stats.map(s => s.band) : Object.keys(colors);
+      box.innerHTML = order.map(b =>
+        `<div><span class="wspr-legend-swatch" style="background:${colors[b] || '#1f4e78'};"></span><strong>${b}</strong></div>`
+      ).join('') + `<div><span class="wspr-legend-swatch" style="background:#f4f6f9;border:1px solid #cbd5e1;"></span>Keine Spots</div>`;
+    }
+
+    function renderWsprRadarSectors(mode) {
+      const wrap = document.getElementById('wsprRadarSectorsWrap');
+      const container = document.getElementById('wsprRadarSectors');
+      if (!wrap || !container || !wsprRadarData) return;
+      const sectors = Array.isArray(wsprRadarData.top_sectors) ? wsprRadarData.top_sectors : [];
+      const colors = wsprRadarData.band_colors || {};
+      if (!sectors.length) {
+        wrap.hidden = true;
+        return;
+      }
+
+      const html = sectors.map(sec => {
+        const filtered = mode === 'ALL' ? sec.rows : sec.rows.filter(r => r.band === mode);
+        if (!filtered.length) return '';
+        const rowsHtml = filtered.map(r => {
+          const col = colors[r.band] || '#1f4e78';
+          const snrStr = `${r.snr_db >= 0 ? '+' : ''}${r.snr_db} dB`;
+          return `
+            <tr>
+              <td style="color:#64748b;">${r.rank}</td>
+              <td><span style="background:${col};color:#fff;padding:1px 6px;border-radius:3px;font-weight:700;font-size:0.76rem;">${r.band}</span></td>
+              <td style="font-family:monospace;">${r.tx}</td>
+              <td style="font-family:monospace;">${r.rx}</td>
+              <td style="font-weight:700;text-align:right;">${Number(r.distance_km).toLocaleString('de-DE')} km</td>
+              <td style="text-align:right;">${r.azimuth_deg}°</td>
+              <td style="text-align:right;">${snrStr}</td>
+              <td style="color:#475569;">${r.time_local}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const countLabel = mode === 'ALL' ? `${sec.total_spots} Spots gesamt` : `${filtered.length} Einträge (Band ${mode})`;
+        return `
+          <details>
+            <summary>${sec.title} &ndash; ${countLabel}</summary>
+            <div class="wspr-sector-wrap">
+              <table class="wspr-sector-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Band</th><th>TX</th><th>RX</th>
+                    <th style="text-align:right;">Distanz</th><th style="text-align:right;">Azimut</th>
+                    <th style="text-align:right;">SNR</th><th>Zeit</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }).filter(Boolean).join('');
+
+      wrap.hidden = !html;
+      container.innerHTML = html;
+    }
+
     function updateWsprRadarMode() {
       if (!wsprRadarData) return;
       const slider = document.getElementById('wspr-band-slider');
       const label = document.getElementById('wspr-band-label');
+      const hint = document.getElementById('wsprRadarModeHint');
       const modes = wsprRadarData.band_modes || ['ALL'];
       const mode = modes[Number(slider.value)] || 'ALL';
       if (label) {
         label.textContent = mode === 'ALL' ? 'Alle (Top-Band)' : `Band ${mode}`;
       }
+      if (hint) {
+        hint.textContent = mode === 'ALL'
+          ? '„Alle (Top-Band)“ färbt jede Zelle nach dem höchsten aktiven Band.'
+          : `Gefiltert auf Band ${mode} – Radarzellen und Sektor-Tabellen zeigen nur dieses Band.`;
+      }
       drawWsprRadar(mode);
+      renderWsprRadarSectors(mode);
     }
 
     async function renderWsprRadar() {
@@ -1150,6 +1314,7 @@
         slider.max = String(Math.max(0, modes.length - 1));
         if (Number(slider.value) > modes.length - 1) slider.value = '0';
       }
+      renderWsprRadarLegend();
       updateWsprRadarMode();
     }
 
@@ -1469,3 +1634,6 @@
   </script>
 </body>
 </html>
+```[cite: 18]
+
+Hinweis: Die ausklappbaren Sektor-Tabellen erscheinen, sobald `wspr_radar_dl.json` das Feld `top_sectors` enthält (also nach dem nächsten Lauf von `scripte/build_wspr_radar.py`).
