@@ -435,6 +435,40 @@
       if (metaEl) metaEl.textContent = `Locator ${loc.grid} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°) · Basis ${base.toISOString().slice(0, 10)} · UTC${loc.ok ? '' : ' (Fallback auf JO40DM)'}`;
     }
 
+    function ensureHistoryFilterBox(summaryEl) {
+      let box = document.getElementById('history3y0lFilterBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'history3y0lFilterBox';
+        box.style.marginTop = '0.65rem';
+        box.style.padding = '0.55rem 0.75rem';
+        box.style.borderRadius = '8px';
+        box.style.background = 'rgba(15, 23, 42, 0.04)';
+        box.style.fontSize = '0.88rem';
+        box.innerHTML = `
+          <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-weight: 600;">
+            <input type="checkbox" id="txSuspectFilterCheckbox">
+            <span>TX-Verdachtsfilter aktiv</span>
+          </label>
+          <div class="muted" style="margin-top: 0.25rem; font-size: 0.82rem;">
+            Markiert in der Spot-Tabelle unten mögliche Ballon-/Telemetrie-IDs oder Decoder-Artefakte als <code>TX-ID prüfen</code>. Deaktiviert werden Rufzeichen ohne Verdachtsprüfung als <code>Call OK</code> angezeigt.
+          </div>
+        `;
+        summaryEl.insertAdjacentElement('beforebegin', box);
+      }
+
+      const checkbox = box.querySelector('#txSuspectFilterCheckbox');
+      if (checkbox && !checkbox.dataset.bound) {
+        checkbox.dataset.bound = '1';
+        checkbox.checked = txSuspectFilterEnabled;
+        checkbox.addEventListener('change', () => {
+          txSuspectFilterEnabled = Boolean(checkbox.checked);
+          saveTxFilterPreference(txSuspectFilterEnabled);
+          renderBucketTables(lastBucketsData);
+        });
+      }
+    }
+
     function ensureHistorySummaryEl(tableEl) {
       let el = document.getElementById('history3y0lSummary');
       if (el) return el;
@@ -454,6 +488,7 @@
       const tableEl = document.getElementById('history3y0lTable');
       if (!tableEl) return;
       const summaryEl = ensureHistorySummaryEl(tableEl);
+      ensureHistoryFilterBox(summaryEl);
 
       const BAND_TO_CODE = {
         '160m': '1',
