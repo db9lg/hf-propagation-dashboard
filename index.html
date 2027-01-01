@@ -310,30 +310,6 @@
         </div>
         <div class="status-grid" id="statusCards"></div>
 
-        <!-- HIER kommt das Versionsmenü hin -->
-        <details class="version-menu" id="versionMenu" style="margin-top:0.95rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;">
-          <summary style="cursor:pointer;padding:0.65rem 0.9rem;font-weight:700;color:var(--darc-blue-dark);background:var(--darc-blue-soft);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
-            <span>Versionsmenü · Dateistände &amp; Speicherdaten</span>
-            <span class="muted" id="versionMenuMeta">lade…</span>
-          </summary>
-          <div style="padding:0.75rem 0.9rem;overflow-x:auto;">
-            <table class="wspr-sector-table" id="versionMenuTable">
-              <thead>
-                <tr>
-                  <th>Datei</th>
-                  <th>Typ</th>
-                  <th>Speicher-/Commit-Datum (UTC)</th>
-                  <th style="text-align:right;">Größe</th>
-                  <th>JSON-Stand</th>
-                </tr>
-              </thead>
-              <tbody id="versionMenuBody"></tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-
-
       <section class="card" id="karten">
         <h2 class="section-title">
           <span>Karten &amp; PNG-Auswertungen</span>
@@ -358,6 +334,29 @@
           <span class="muted" id="metaInfo"></span>
         </div>
         <pre id="jsonOutput">Lade Daten...</pre>
+      </section>
+
+      <section class="card" id="versionen">
+        <details class="version-menu" id="versionMenu" style="border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;">
+          <summary style="cursor:pointer;padding:0.65rem 0.9rem;font-weight:700;color:var(--darc-blue-dark);background:var(--darc-blue-soft);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <span>Versionsmenü · Dateistände &amp; Speicherdaten</span>
+            <span class="muted" id="versionMenuMeta">lade…</span>
+          </summary>
+          <div style="padding:0.75rem 0.9rem;overflow-x:auto;">
+            <table class="wspr-sector-table" id="versionMenuTable">
+              <thead>
+                <tr>
+                  <th>Datei</th>
+                  <th>Typ</th>
+                  <th>Speicher-/Commit-Datum (UTC)</th>
+                  <th style="text-align:right;">Größe</th>
+                  <th>JSON-Stand</th>
+                </tr>
+              </thead>
+              <tbody id="versionMenuBody"></tbody>
+            </table>
+          </div>
+        </details>
       </section>
     </main>
   </div>
