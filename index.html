@@ -888,14 +888,14 @@
           <canvas id="wspr-radar-canvas" width="760" height="680" style="width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;"></canvas>
           <div>
             <div style="font-weight:700;color:var(--darc-blue-dark);font-size:0.92rem;margin-bottom:0.35rem;">aktuelles TOP-Band</div>
-            <table class="wspr-top-table">
+            <table class="wspr-top-table" id="wspr-topband-table">
               <thead>
                 <tr>
-                  <th>Band</th>
-                  <th style="text-align:right;">Min</th>
-                  <th style="text-align:right;">Median</th>
-                  <th style="text-align:right;">Max</th>
-                  <th style="text-align:right;">n</th>
+                  <th data-sort="band" data-dir="asc" style="cursor:pointer;user-select:none;">Band <span class="sort-ind"></span></th>
+                  <th data-sort="min" data-dir="asc" style="text-align:right;cursor:pointer;user-select:none;">Min <span class="sort-ind"></span></th>
+                  <th data-sort="median" data-dir="asc" style="text-align:right;cursor:pointer;user-select:none;">Median <span class="sort-ind"></span></th>
+                  <th data-sort="max" data-dir="desc" style="text-align:right;cursor:pointer;user-select:none;">Max <span class="sort-ind">▼</span></th>
+                  <th data-sort="n" data-dir="desc" style="text-align:right;cursor:pointer;user-select:none;">n <span class="sort-ind"></span></th>
                 </tr>
               </thead>
               <tbody id="wsprRadarTopBody">
@@ -1085,6 +1085,12 @@
     let lastTick = performance.now();
     let wsprRadarData = null;
     let corrData = null;
+    let wsprTopSort = { key: 'max', dir: 'desc' };
+    const WSPR_BAND_FREQ = {
+      '2200m': 0.136, '630m': 0.474, '160m': 1.8, '80m': 3.5, '60m': 5.3,
+      '40m': 7, '30m': 10.1, '20m': 14, '17m': 18.1, '15m': 21,
+      '12m': 24.9, '10m': 28, '6m': 50
+    };
 
     function formatAgeLabel(ageMinutes, isStale, status) {
       if (status === 'missing' || ageMinutes == null) return 'Kein Wert';
@@ -1122,6 +1128,32 @@
 
     function formatKm(val) {
       return `${Math.round(Number(val) || 0).toLocaleString('de-DE')} km`;
+    }
+
+    function sortBandStats(stats) {
+      const { key, dir } = wsprTopSort;
+      const mult = dir === 'asc' ? 1 : -1;
+      return [...stats].sort((a, b) => {
+        if (key === 'band') {
+          return ((WSPR_BAND_FREQ[a.band] ?? 999) - (WSPR_BAND_FREQ[b.band] ?? 999)) * mult;
+        }
+        const map = { min: 'min_km', median: 'median_km', max: 'max_km', n: 'n' };
+        const prop = map[key] || 'max_km';
+        return ((Number(a[prop]) || 0) - (Number(b[prop]) || 0)) * mult;
+      });
+    }
+
+    function updateWsprTopSortHeaders() {
+      document.querySelectorAll('#wspr-topband-table thead th[data-sort]').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (th.dataset.sort === wsprTopSort.key) {
+          th.dataset.dir = wsprTopSort.dir;
+          if (ind) ind.textContent = wsprTopSort.dir === 'asc' ? '▲' : '▼';
+        } else {
+          th.dataset.dir = 'asc';
+          if (ind) ind.textContent = '';
+        }
+      });
     }
 
     function drawWsprRadar(mode) {
@@ -1329,9 +1361,10 @@
           `<span class="wspr-pill"><strong>${st.band}:</strong> ${Math.round(st.min_km).toLocaleString('de-DE')}–${formatKm(st.max_km)} (Median ${formatKm(st.median_km)}, n=${st.n})</span>`
         ).join('');
       }
+      const sortedStats = sortBandStats(stats);
       if (tbody) {
-        tbody.innerHTML = stats.length
-          ? stats.map(st => `
+        tbody.innerHTML = sortedStats.length
+          ? sortedStats.map(st => `
               <tr>
                 <td style="background:${st.color};color:#fff;font-weight:700;text-align:center;">${st.band}</td>
                 <td style="text-align:right;">${formatKm(st.min_km)}</td>
@@ -1342,6 +1375,7 @@
             `).join('')
           : '<tr><td colspan="5" class="muted" style="text-align:center;padding:0.75rem;">Keine Spots gefunden.</td></tr>';
       }
+      updateWsprTopSortHeaders();
       if (slider) {
         slider.max = String(Math.max(0, modes.length - 1));
         if (Number(slider.value) > modes.length - 1) slider.value = '0';
@@ -1638,6 +1672,19 @@
     if (wsprSlider) {
       wsprSlider.addEventListener('input', updateWsprRadarMode);
     }
+
+    document.querySelectorAll('#wspr-topband-table thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (wsprTopSort.key === key) {
+          wsprTopSort.dir = wsprTopSort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          wsprTopSort.key = key;
+          wsprTopSort.dir = key === 'band' ? 'asc' : 'desc';
+        }
+        renderWsprRadar();
+      });
+    });
 
     async function init() {
       await Promise.all([
