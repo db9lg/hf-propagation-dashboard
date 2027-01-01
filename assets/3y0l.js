@@ -11,6 +11,29 @@
     { key: 'dl_to_sector_peers', label: 'DL → Sektor-Peers (dl_to_sector_peers)' }
   ];
 
+  const ENABLE_TX_SUSPECT_FILTER = false; // Fallback, falls keine Checkbox im HTML vorhanden ist
+  const TX_FILTER_STORAGE_KEY = 'wspr3y0l_tx_suspect_filter';
+
+  function loadTxFilterPreference() {
+    try {
+      const saved = window.localStorage?.getItem(TX_FILTER_STORAGE_KEY);
+      if (saved === '1' || saved === 'true') return true;
+      if (saved === '0' || saved === 'false') return false;
+    } catch (_) {
+      // ignore storage errors
+    }
+    return ENABLE_TX_SUSPECT_FILTER;
+  }
+
+  function saveTxFilterPreference(enabled) {
+    try {
+      window.localStorage?.setItem(TX_FILTER_STORAGE_KEY, enabled ? '1' : '0');
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  let txSuspectFilterEnabled = loadTxFilterPreference();
   let activeWindow = '1h';
   let activeBucketFilter = 'all';
   let lastBucketsData = {};
@@ -27,17 +50,26 @@
     return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function classifyTxCall(txSign) {
+  function classifyTxCall(txSign, useSuspectFilter = txSuspectFilterEnabled) {
     const call = String(txSign || '').trim().toUpperCase();
-    if (!call) return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Kein Rufzeichen vorhanden' };
+    if (!call) return { label: 'Kein Call', cls: 'tx-badge-check', title: 'Kein Rufzeichen vorhanden' };
     if (/^3Y0[A-Z0-9/]*$/.test(call)) return { label: '3Y0L DX', cls: 'tx-badge-dx', title: '3Y0L-Zielrufzeichen' };
     if (/^D[A-R][0-9][A-Z0-9/]*$/.test(call)) return { label: 'DL-Sender', cls: 'tx-badge-dl', title: 'Klassisches DL-Rufzeichen' };
-    const isSuspectWsprId =
-      /^(?:0[A-Z]|1[A-Z]|Q[0-9]{2}|[0-9]{3})[0-9A-Z]{3,}/.test(call) ||
-      (/^[0-9][A-Z][0-9][A-Z]{3}$/.test(call) && !/^(?:3Y|9A|9H|9K|9M|9N|9Q|9V|9W|9X|9Y|9Z|4U|4X|4Z|5B|5H|5R|5T|5W|5X|5Z|7P|7Q|8P|8Q|8R)/.test(call));
-    if (isSuspectWsprId) return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt' };
-    if (/^(?:[A-Z]{1,2}|[0-9][A-Z])[0-9]{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/.test(call)) return { label: 'Call OK', cls: 'tx-badge-call', title: 'Plausibles Rufzeichenformat' };
-    return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt' };
+
+    if (useSuspectFilter) {
+      const isSuspectWsprId =
+        /^(?:0[A-Z]|1[A-Z]|Q[0-9]{2}|[0-9]{3})[0-9A-Z]{3,}/.test(call) ||
+        (/^[0-9][A-Z][0-9][A-Z]{3}$/.test(call) && !/^(?:3Y|9A|9H|9K|9M|9N|9Q|9V|9W|9X|9Y|9Z|4U|4X|4Z|5B|5H|5R|5T|5W|5X|5Z|7P|7Q|8P|8Q|8R)/.test(call));
+      if (isSuspectWsprId) {
+        return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt' };
+      }
+      if (/^(?:[A-Z]{1,2}|[0-9][A-Z])[0-9]{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/.test(call)) {
+        return { label: 'Call OK', cls: 'tx-badge-call', title: 'Plausibles Rufzeichenformat' };
+      }
+      return { label: 'TX-ID prüfen', cls: 'tx-badge-check', title: 'Mögliche Telemetry-/Ballon-Kennung oder Decoder-Artefakt' };
+    }
+
+    return { label: 'Call OK', cls: 'tx-badge-call', title: 'Verdachtsfilter deaktiviert' };
   }
 
   function renderBucketTables(buckets) {
@@ -56,7 +88,7 @@
         }
         const bodyHtml = rows.map((r) => {
           const tx = r.tx_sign ?? '';
-          const txInfo = classifyTxCall(tx);
+          const txInfo = classifyTxCall(tx, txSuspectFilterEnabled);
           return `<tr><td>${escapeHtml(r.time ?? r.timestamp ?? '')}</td><td>${escapeHtml(r.band ?? r.band_name ?? '')}</td><td>${escapeHtml(tx)}</td><td><span class="tx-badge ${txInfo.cls}" title="${escapeHtml(txInfo.title)}">${escapeHtml(txInfo.label)}</span></td><td>${escapeHtml(r.rx_sign ?? '')}</td><td>${escapeHtml(r.snr ?? '')}</td><td>${escapeHtml(r.tx_lat != null && r.tx_lon != null ? `${Number(r.tx_lat).toFixed(1)}, ${Number(r.tx_lon).toFixed(1)}` : '')}</td><td>${escapeHtml(r.rx_lat != null && r.rx_lon != null ? `${Number(r.rx_lat).toFixed(1)}, ${Number(r.rx_lon).toFixed(1)}` : '')}</td></tr>`;
         }).join('');
         return `<section class="bucket-section"><div class="bucket-section-head"><span>${escapeHtml(label)}</span><span>${count} Spots</span></div><div class="table-wrap"><table class="spots-table"><thead><tr><th>Zeit (UTC)</th><th>Band</th><th>TX</th><th>Typ</th><th>RX</th><th>SNR (dB)</th><th>TX Lat/Lon</th><th>RX Lat/Lon</th></tr></thead><tbody>${bodyHtml}</tbody></table></div></section>`;
@@ -148,6 +180,17 @@
     document.querySelectorAll('.bucket-tab').forEach((b) => b.classList.toggle('active', b === btn));
     renderBucketTables(lastBucketsData);
   }));
+
+  const txFilterCheckbox = document.getElementById('txSuspectFilterCheckbox');
+  if (txFilterCheckbox) {
+    txFilterCheckbox.checked = txSuspectFilterEnabled;
+    txFilterCheckbox.addEventListener('change', () => {
+      txSuspectFilterEnabled = Boolean(txFilterCheckbox.checked);
+      saveTxFilterPreference(txSuspectFilterEnabled);
+      renderBucketTables(lastBucketsData);
+    });
+  }
+
   document.querySelectorAll('.window-tab').forEach((btn) => btn.addEventListener('click', () => {
     const nextWindow = btn.dataset.window;
     if (!nextWindow || !WINDOW_SOURCES[nextWindow]) return;
