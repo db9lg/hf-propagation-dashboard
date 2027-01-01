@@ -1,27 +1,31 @@
 {
   "window_hours": 24,
-  "points": 2,
+  "points": 3,
   "labels": [
     "01.01 10:00",
-    "01.01 11:00"
+    "01.01 11:00",
+    "01.01 12:00"
   ],
   "series": {
     "muf3000": [
       22.546,
-      27.095
+      27.095,
+      22.725
     ],
     "fof2": [
       5.9,
-      7.05
+      7.05,
+      6.725
     ],
     "wspr_spots": [
       17502,
-      30802
+      30802,
+      27440
     ]
   },
   "correlations": {
-    "muf3000_vs_wspr_spots": null,
-    "fof2_vs_wspr_spots": null,
-    "muf3000_vs_fof2": null
+    "muf3000_vs_wspr_spots": 0.72,
+    "fof2_vs_wspr_spots": 0.999,
+    "muf3000_vs_fof2": 0.742
   }
 }
