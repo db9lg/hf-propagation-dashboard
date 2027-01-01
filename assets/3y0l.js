@@ -392,11 +392,32 @@
       if (metaEl) metaEl.textContent = `Locator ${loc.grid} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°) · Basis ${base.toISOString().slice(0, 10)} · UTC${loc.ok ? '' : ' (Fallback auf JO40DM)'}`;
     }
 
-    async function render3y0lHistory() {
+        async function render3y0lHistory() {
       const historyMetaEl = document.getElementById('history3y0lMeta');
       const updatedEl = document.getElementById('history3y0lUpdated');
       const tableEl = document.getElementById('history3y0lTable');
       if (!tableEl) return;
+
+      const BAND_TO_CODE = {
+        '160m': '1',
+        '80m': '3',
+        '60m': '5',
+        '40m': '7',
+        '30m': '10',
+        '20m': '14',
+        '17m': '18',
+        '15m': '21',
+        '12m': '24',
+        '10m': '28',
+        '6m': '50'
+      };
+
+      const getCellSpots = (row, band) => {
+        const code = BAND_TO_CODE[band];
+        if (code && row[code] != null) return Number(row[code] || 0);
+        if (row[band] != null) return Number(row[band] || 0);
+        return 0;
+      };
 
       try {
         const resp = await fetch('./data/online/3y0l_history.json', { cache: 'no-store' });
@@ -427,12 +448,21 @@
         const bands = Array.isArray(data.bands) ? data.bands : [];
         const matrix = data.matrix || {};
 
+        const snrByKey = new Map();
+        if (Array.isArray(data.rows)) {
+          for (const r of data.rows) {
+            const hKey = String(Number(r.hour_utc)).padStart(2, '0');
+            const bKey = String(r.band);
+            snrByKey.set(`${hKey}|${bKey}`, r);
+          }
+        }
+
         let maxSpots = 0;
         for (let h = 0; h < 24; h += 1) {
           const key = String(h).padStart(2, '0');
           const row = matrix[key] || {};
           for (const b of bands) {
-            const val = Number(row[b] || 0);
+            const val = getCellSpots(row, b);
             if (val > maxSpots) maxSpots = val;
           }
         }
@@ -448,11 +478,16 @@
             const key = String(h).padStart(2, '0');
             const row = matrix[key] || {};
             const cells = bands.map((b) => {
-              const val = Number(row[b] || 0);
+              const val = getCellSpots(row, b);
+              const code = BAND_TO_CODE[b];
+              const snrInfo = snrByKey.get(`${key}|${code}`) || snrByKey.get(`${key}|${b}`);
+              const titleAttr = snrInfo
+                ? ` title="Median SNR: ${snrInfo.snr_median ?? '–'} dB · Max: ${snrInfo.snr_max ?? '–'} dB"`
+                : '';
               const alpha = maxSpots > 0 ? Math.min(0.85, 0.08 + (val / maxSpots) * 0.77) : 0;
               const bg = val > 0 ? `rgba(25, 135, 84, ${alpha.toFixed(2)})` : 'transparent';
               const color = alpha > 0.5 ? '#ffffff' : 'inherit';
-              return `<td class="hm-cell" style="background:${bg};color:${color};">${val > 0 ? val : '–'}</td>`;
+              return `<td class="hm-cell"${titleAttr} style="background:${bg};color:${color};">${val > 0 ? val : '–'}</td>`;
             }).join('');
             rowsHtml.push(`<tr><td>${key}:00</td>${cells}</tr>`);
           }
