@@ -468,6 +468,7 @@
     locatorInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') renderGreylineTable(); });
     document.addEventListener('greyline:updated', (e) => renderGreylineTable(e.detail?.targetDate));
     renderGreylineTable();
+    render3y0lHistory();
   }
 })();
 
