@@ -1,0 +1,110 @@
+{
+  "generated_at_utc": "2027-01-01 14:36 UTC",
+  "files": [
+    {
+      "file": "index.html",
+      "type": "HTML",
+      "size_bytes": 19530,
+      "saved_utc": "2027-01-01T15:30:31+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "3y0l.html",
+      "type": "HTML",
+      "size_bytes": 34712,
+      "saved_utc": "2027-01-01T14:50:43+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "assets/dashboard.css",
+      "type": "CSS",
+      "size_bytes": 7330,
+      "saved_utc": "2027-01-01T14:55:45+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "assets/index.css",
+      "type": "CSS",
+      "size_bytes": 6378,
+      "saved_utc": "2027-01-01T14:56:07+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "assets/3y0l.css",
+      "type": "CSS",
+      "size_bytes": 7798,
+      "saved_utc": "2027-01-01T14:56:28+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "assets/index.js",
+      "type": "JS",
+      "size_bytes": 32317,
+      "saved_utc": "2027-01-01T15:10:33+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "assets/3y0l.js",
+      "type": "JS",
+      "size_bytes": 23434,
+      "saved_utc": "2027-01-01T14:57:20+01:00",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/wspr_1h_DL.json",
+      "type": "JSON",
+      "size_bytes": 4640396,
+      "saved_utc": "2026-12-27T16:44:36Z",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/wspr_3y0l.json",
+      "type": "JSON",
+      "size_bytes": 2265,
+      "saved_utc": "2027-01-01 14:35 UTC",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/wspr_3y0l_24h.json",
+      "type": "JSON",
+      "size_bytes": 9975,
+      "saved_utc": "2027-01-01 14:35 UTC",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/wspr_radar_dl.json",
+      "type": "JSON",
+      "size_bytes": 147381,
+      "saved_utc": "2027-01-01T13:45:08Z",
+      "mtime_utc": "2027-01-01 14:36 UTC"
+    },
+    {
+      "file": "data/online/dk0wcy.json",
+      "type": "JSON",
+      "size_bytes": 2094,
+      "saved_utc": "2026-12-27T18:19:39Z",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/muf3k-global.json",
+      "type": "JSON",
+      "size_bytes": 19265,
+      "saved_utc": "2027-01-01T13:41:31Z",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/muf3k-juliusruh_1M.json",
+      "type": "JSON",
+      "size_bytes": 37336,
+      "saved_utc": "2027-01-01T13:45:08Z",
+      "mtime_utc": "2027-01-01 14:35 UTC"
+    },
+    {
+      "file": "data/online/propagation_corr.json",
+      "type": "JSON",
+      "size_bytes": 498,
+      "saved_utc": "2027-01-01T13:59:12Z",
+      "mtime_utc": "2027-01-01 14:36 UTC"
+    }
+  ]
+}
