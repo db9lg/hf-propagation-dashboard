@@ -1,20 +1,20 @@
 {
   "source": "https://prop.kc2g.com/api/stations.json",
   "snapshot": true,
-  "stations": 81,
-  "updated_at_utc": "2027-01-01T22:41:21.508883+00:00",
+  "stations": 83,
+  "updated_at_utc": "2027-01-01T23:41:30.283896+00:00",
   "stale_after_minutes": 120,
-  "europe_max_muf": 10.095,
+  "europe_max_muf": 13.528,
   "europe_stations": [
     {
       "id": "juliusruh",
       "station": "JR055",
       "name": "Juliusruh (DE)",
       "region": "Nord / Ostsee",
-      "time": "2027-01-01T22:28:16",
-      "muf3000": 6.74,
-      "fof2": 2.025,
-      "age_minutes": 13,
+      "time": "2027-01-01T23:33:16",
+      "muf3000": 6.509,
+      "fof2": 2.325,
+      "age_minutes": 8,
       "is_stale": false,
       "status": "ok"
     },
@@ -23,8 +23,8 @@
       "station": "DB049",
       "name": "Dourbes (BE)",
       "region": "West / Benelux",
-      "time": "2027-01-01T22:30:01",
-      "muf3000": 8.844,
+      "time": "2027-01-01T23:30:01",
+      "muf3000": 8.946,
       "fof2": 3.05,
       "age_minutes": 11,
       "is_stale": false,
@@ -35,10 +35,10 @@
       "station": "PQ052",
       "name": "Průhonice (CZ)",
       "region": "Ost / Mitteleuropa",
-      "time": "2027-01-01T22:10:00",
-      "muf3000": 8.793,
-      "fof2": 2.8,
-      "age_minutes": 31,
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 9.046,
+      "fof2": 2.9,
+      "age_minutes": 12,
       "is_stale": false,
       "status": "ok"
     },
@@ -50,7 +50,7 @@
       "time": "2024-08-22T19:00:00",
       "muf3000": 21.54,
       "fof2": 7.15,
-      "age_minutes": 1241501,
+      "age_minutes": 1241562,
       "is_stale": true,
       "status": "stale"
     },
@@ -59,10 +59,10 @@
       "station": "RO041",
       "name": "Rom (IT)",
       "region": "Süd / Mittelmeer",
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 10.095,
-      "fof2": 3.4,
-      "age_minutes": 11,
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 9.063,
+      "fof2": 3.2,
+      "age_minutes": 12,
       "is_stale": false,
       "status": "ok"
     },
@@ -71,12 +71,12 @@
       "station": "EB040",
       "name": "Roquetes (ES)",
       "region": "Südwest / Iberien",
-      "time": "2027-01-01T22:35:01",
-      "muf3000": 7.808,
-      "fof2": 2.8,
-      "age_minutes": 6,
-      "is_stale": false,
-      "status": "ok"
+      "time": null,
+      "muf3000": null,
+      "fof2": null,
+      "age_minutes": null,
+      "is_stale": true,
+      "status": "missing"
     },
     {
       "id": "san_vito",
@@ -86,7 +86,7 @@
       "time": "2024-08-22T19:07:30",
       "muf3000": 23.643,
       "fof2": 8.275,
-      "age_minutes": 1241494,
+      "age_minutes": 1241554,
       "is_stale": true,
       "status": "stale"
     },
@@ -98,7 +98,7 @@
       "time": "2023-05-20T12:30:00",
       "muf3000": 10.884,
       "fof2": 4.549,
-      "age_minutes": 1904291,
+      "age_minutes": 1904352,
       "is_stale": true,
       "status": "stale"
     },
@@ -110,7 +110,7 @@
       "time": "2027-01-01T14:00:00",
       "muf3000": 23.308,
       "fof2": 6.195,
-      "age_minutes": 521,
+      "age_minutes": 582,
       "is_stale": true,
       "status": "stale"
     },
@@ -119,12 +119,12 @@
       "station": "TR169",
       "name": "Tromsø (NO)",
       "region": "Polar / Auroral-Check",
-      "time": null,
-      "muf3000": null,
-      "fof2": null,
-      "age_minutes": null,
-      "is_stale": true,
-      "status": "missing"
+      "time": "2027-01-01T23:34:30",
+      "muf3000": 13.528,
+      "fof2": 4.1,
+      "age_minutes": 7,
+      "is_stale": false,
+      "status": "ok"
     }
   ],
   "data": [
@@ -178,9 +178,9 @@
       "name": "Bahia Blanca, Argentina",
       "lat": -38.7,
       "lon": -62.3,
-      "time": "2027-01-01T22:20:00",
-      "muf3000": 22.5,
-      "fof2": 7.4
+      "time": "2027-01-01T23:20:00",
+      "muf3000": 23.3,
+      "fof2": 7.7
     },
     {
       "station": "BC840",
@@ -217,15 +217,6 @@
       "time": "2026-12-22T00:00:00",
       "muf3000": 36.592,
       "fof2": 9.45
-    },
-    {
-      "station": "CAJ2M",
-      "name": "Cachoeira Paulista, Brazil",
-      "lat": -22.7,
-      "lon": -45.0,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 26.329,
-      "fof2": 8.6
     },
     {
       "station": "CGK21",
@@ -268,8 +259,8 @@
       "name": "Dourbes, Belgium",
       "lat": 50.1,
       "lon": 4.6,
-      "time": "2027-01-01T22:30:01",
-      "muf3000": 8.844,
+      "time": "2027-01-01T23:30:01",
+      "muf3000": 8.946,
       "fof2": 3.05
     },
     {
@@ -291,6 +282,15 @@
       "fof2": 4.4
     },
     {
+      "station": "DW41K",
+      "name": "Darwin, Australia",
+      "lat": -12.45,
+      "lon": 130.95,
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 19.106,
+      "fof2": 6.637
+    },
+    {
       "station": "EA036",
       "name": "El Arenosillo, Spain",
       "lat": 37.1,
@@ -307,15 +307,6 @@
       "time": "2024-08-22T19:07:30",
       "muf3000": 16.269,
       "fof2": 5.832
-    },
-    {
-      "station": "EB040",
-      "name": "Roquetes, Spain",
-      "lat": 40.8,
-      "lon": 0.5,
-      "time": "2027-01-01T22:35:01",
-      "muf3000": 7.808,
-      "fof2": 2.8
     },
     {
       "station": "EG931",
@@ -340,9 +331,9 @@
       "name": "Fairford, England",
       "lat": 51.7,
       "lon": -1.5,
-      "time": "2027-01-01T18:15:00",
-      "muf3000": 10.581,
-      "fof2": 2.9
+      "time": "2027-01-01T19:15:00",
+      "muf3000": 8.664,
+      "fof2": 2.525
     },
     {
       "station": "FZA0M",
@@ -354,31 +345,40 @@
       "fof2": 14.35
     },
     {
+      "station": "GA762",
+      "name": "Gakona, AK, USA",
+      "lat": 62.38,
+      "lon": -145.0,
+      "time": "2027-01-01T23:30:05",
+      "muf3000": 23.733,
+      "fof2": 6.075
+    },
+    {
       "station": "GM037",
       "name": "Gibilmanna, Italy",
       "lat": 37.9,
       "lon": 14.0,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 9.244,
-      "fof2": 3.1
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 8.483,
+      "fof2": 3.15
     },
     {
       "station": "GR13L",
       "name": "Grahamstown, South Africa",
       "lat": -33.3,
       "lon": 26.5,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 14.166,
-      "fof2": 4.8
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 13.517,
+      "fof2": 4.4
     },
     {
       "station": "GU513",
       "name": "Guam, USA",
       "lat": 13.62,
       "lon": 144.86,
-      "time": "2027-01-01T18:22:30",
-      "muf3000": 10.11,
-      "fof2": 3.275
+      "time": "2027-01-01T19:22:30",
+      "muf3000": 9.489,
+      "fof2": 2.85
     },
     {
       "station": "HAJ43",
@@ -394,9 +394,9 @@
       "name": "Hermanus, South Africa",
       "lat": -34.42,
       "lon": 19.22,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 13.141,
-      "fof2": 4.5
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 12.487,
+      "fof2": 4.25
     },
     {
       "station": "IC437",
@@ -439,9 +439,9 @@
       "name": "Juliusruh, Germany",
       "lat": 54.6,
       "lon": 13.4,
-      "time": "2027-01-01T22:28:16",
-      "muf3000": 6.74,
-      "fof2": 2.025
+      "time": "2027-01-01T23:33:16",
+      "muf3000": 6.509,
+      "fof2": 2.325
     },
     {
       "station": "KB548",
@@ -529,9 +529,9 @@
       "name": "Millstone Hill, MA, USA",
       "lat": 42.6,
       "lon": -71.5,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 15.268,
-      "fof2": 4.75
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 13.017,
+      "fof2": 3.85
     },
     {
       "station": "MM168",
@@ -592,18 +592,18 @@
       "name": "Niue Island",
       "lat": -19.07,
       "lon": -169.93,
-      "time": "2027-01-01T22:25:00",
-      "muf3000": 29.167,
-      "fof2": 10.481
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 30.785,
+      "fof2": 11.187
     },
     {
       "station": "NI135",
       "name": "Nicosia, Cyprus",
       "lat": 35.03,
       "lon": 33.16,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 9.578,
-      "fof2": 3.225
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 9.228,
+      "fof2": 3.25
     },
     {
       "station": "NI63_",
@@ -633,6 +633,15 @@
       "fof2": 10.113
     },
     {
+      "station": "PE43K",
+      "name": "Perth, Australia",
+      "lat": -32.0,
+      "lon": 116.13,
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 17.848,
+      "fof2": 5.049
+    },
+    {
       "station": "PF765",
       "name": "Poker Flat, AK, USA",
       "lat": 65.13,
@@ -646,9 +655,9 @@
       "name": "Pruhonice, Czech Republic",
       "lat": 50.0,
       "lon": 14.6,
-      "time": "2027-01-01T22:10:00",
-      "muf3000": 8.793,
-      "fof2": 2.8
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 9.046,
+      "fof2": 2.9
     },
     {
       "station": "PRJ18",
@@ -691,18 +700,18 @@
       "name": "Rome, Italy",
       "lat": 41.8,
       "lon": 12.5,
-      "time": "2027-01-01T22:15:00",
-      "muf3000": 10.56,
-      "fof2": 3.3
+      "time": "2027-01-01T23:15:00",
+      "muf3000": 10.24,
+      "fof2": 3.2
     },
     {
       "station": "RO041",
       "name": "Rome, Italy RO041",
       "lat": 41.8,
       "lon": 12.5,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 10.095,
-      "fof2": 3.4
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 9.063,
+      "fof2": 3.2
     },
     {
       "station": "SAA0K",
@@ -736,9 +745,9 @@
       "name": "Sopron, Hungary",
       "lat": 47.63,
       "lon": 16.72,
-      "time": "2027-01-01T22:35:00",
-      "muf3000": 10.324,
-      "fof2": 3.1
+      "time": "2027-01-01T23:25:00",
+      "muf3000": 10.892,
+      "fof2": 3.475
     },
     {
       "station": "SO166",
@@ -777,6 +786,15 @@
       "fof2": 5.994
     },
     {
+      "station": "TR169",
+      "name": "Tromso, Norway",
+      "lat": 69.6,
+      "lon": 19.2,
+      "time": "2027-01-01T23:34:30",
+      "muf3000": 13.528,
+      "fof2": 4.1
+    },
+    {
       "station": "TR170",
       "name": "EISCAT Tromso, Norway",
       "lat": 69.58,
@@ -790,18 +808,18 @@
       "name": "Tucuman, Argentina TUJ2O",
       "lat": -26.9,
       "lon": -65.4,
-      "time": "2027-01-01T22:20:00",
-      "muf3000": 34.7,
-      "fof2": 12.0
+      "time": "2027-01-01T23:20:00",
+      "muf3000": 33.8,
+      "fof2": 11.3
     },
     {
       "station": "TV51R",
       "name": "Townsville, Australia",
       "lat": -19.63,
       "lon": 146.85,
-      "time": "2027-01-01T22:30:00",
-      "muf3000": 21.351,
-      "fof2": 6.91
+      "time": "2027-01-01T23:30:00",
+      "muf3000": 22.343,
+      "fof2": 7.737
     },
     {
       "station": "VT139",
