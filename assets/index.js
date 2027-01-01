@@ -555,11 +555,52 @@
     }
   }
 
+  function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  }
+
+  async function renderVersionMenu() {
+    const tbody = document.getElementById('versionMenuBody');
+    const meta = document.getElementById('versionMenuMeta');
+    if (!tbody) return;
+  
+    try {
+      const res = await fetch(`./data/online/versions.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const manifest = await res.json();
+      const files = Array.isArray(manifest.files) ? manifest.files : [];
+  
+      if (meta) meta.textContent = `Manifest: ${manifest.generated_at_utc || '–'}`;
+  
+      tbody.innerHTML = files.map((f) => {
+        const kb = `${((Number(f.size_bytes) || 0) / 1024).toFixed(1)} KB`;
+        const cachedJson = cache.get(`./${f.file}`);
+        const jsonTs = cachedJson && !cachedJson.error ? (extractTimestamp(cachedJson.json) || '–') : '–';
+        const saved = String(f.saved_utc || f.mtime_utc || '–').replace('T', ' ').replace(/\+00:00$/, ' UTC');
+        return `<tr>
+          <td style="font-family:monospace;">${escapeHtml(f.file)}</td>
+          <td>${escapeHtml(f.type || '')}</td>
+          <td>${escapeHtml(saved)}</td>
+          <td style="text-align:right;">${kb}</td>
+          <td>${escapeHtml(jsonTs)}</td>
+        </tr>`;
+      }).join('');
+    } catch (err) {
+      if (meta) meta.textContent = 'nicht verfügbar';
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">versions.json noch nicht erzeugt (${escapeHtml(err.message)}).</td></tr>`;
+    }
+  }
+
   async function init() {
     await Promise.all([renderStatusCards(), renderMaps(), renderWsprRadar(), renderPropagationCorr()]);
     renderInspector();
     renderEuropeIonosondes();
     renderJuliusruhCharts();
+    await renderVersionMenu();
   }
 
   document.getElementById('toggleNavBtn')?.addEventListener('click', () => {
