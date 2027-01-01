@@ -392,6 +392,77 @@
       if (metaEl) metaEl.textContent = `Locator ${loc.grid} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°) · Basis ${base.toISOString().slice(0, 10)} · UTC${loc.ok ? '' : ' (Fallback auf JO40DM)'}`;
     }
 
+    async function render3y0lHistory() {
+      const metaEl = document.getElementById('history3y0lMeta');
+      const updatedEl = document.getElementById('history3y0lUpdated');
+      const tableEl = document.getElementById('history3y0lTable');
+      if (!tableEl) return;
+  
+      try {
+        const resp = await fetch('data/online/3y0l_history.json', { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+  
+        const w = data.window || {};
+        const tx = (w.tx_grid_prefixes || []).join(', ') || '–';
+        const rx = (w.rx_grid_prefixes || []).join(', ') || '–';
+        const months = (w.months || []).join('/') || '–';
+        const minYear = w.min_year || '–';
+        const total = data.total_spots ?? 0;
+  
+        if (updatedEl) {
+          updatedEl.textContent = data.updated_at_utc
+            ? `Stand: ${data.updated_at_utc.replace('T', ' ').replace('Z', ' UTC')}`
+            : 'Stand: –';
+        }
+  
+        if (metaEl) {
+          if (data.error) {
+            metaEl.textContent = `Basis: TX ${tx} → RX ${rx} · Monate ${months} ab ${minYear} · Fehler: ${data.error}`;
+          } else {
+            metaEl.textContent = `Basis: TX ${tx} → RX ${rx} · Monate ${months} ab ${minYear} · ${total} Spots (read-only)`;
+          }
+        }
+  
+        const bands = Array.isArray(data.bands) ? data.bands : [];
+        const matrix = data.matrix || {};
+  
+        let maxSpots = 0;
+        for (let h = 0; h < 24; h += 1) {
+          const key = String(h).padStart(2, '0');
+          const row = matrix[key] || {};
+          for (const b of bands) {
+            const val = Number(row[b] || 0);
+            if (val > maxSpots) maxSpots = val;
+          }
+        }
+  
+        const thead = tableEl.querySelector('thead');
+        const tbody = tableEl.querySelector('tbody');
+        if (thead) {
+          thead.innerHTML = `<tr><th>UTC</th>${bands.map((b) => `<th>${b}</th>`).join('')}</tr>`;
+        }
+        if (tbody) {
+          const rowsHtml = [];
+          for (let h = 0; h < 24; h += 1) {
+            const key = String(h).padStart(2, '0');
+            const row = matrix[key] || {};
+            const cells = bands.map((b) => {
+              const val = Number(row[b] || 0);
+              const alpha = maxSpots > 0 ? Math.min(0.85, 0.08 + (val / maxSpots) * 0.77) : 0;
+              const bg = val > 0 ? `rgba(25, 135, 84, ${alpha.toFixed(2)})` : 'transparent';
+              const color = alpha > 0.5 ? '#ffffff' : 'inherit';
+              return `<td class="hm-cell" style="background:${bg};color:${color};">${val > 0 ? val : '–'}</td>`;
+            }).join('');
+            rowsHtml.push(`<tr><td>${key}:00</td>${cells}</tr>`);
+          }
+          tbody.innerHTML = rowsHtml.join('');
+        }
+      } catch (err) {
+        if (metaEl) metaEl.textContent = `Historische Daten konnten nicht geladen werden (${err.message}).`;
+      }
+    }
+
     calcBtn?.addEventListener('click', () => renderGreylineTable());
     resetBtn?.addEventListener('click', () => { locatorInput.value = 'JO40DM'; renderGreylineTable(); });
     locatorInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') renderGreylineTable(); });
