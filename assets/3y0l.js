@@ -392,11 +392,25 @@
       if (metaEl) metaEl.textContent = `Locator ${loc.grid} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°) · Basis ${base.toISOString().slice(0, 10)} · UTC${loc.ok ? '' : ' (Fallback auf JO40DM)'}`;
     }
 
-        async function render3y0lHistory() {
+    function ensureHistorySummaryEl(tableEl) {
+      let el = document.getElementById('history3y0lSummary');
+      if (el) return el;
+      el = document.createElement('p');
+      el.id = 'history3y0lSummary';
+      el.className = 'muted';
+      el.style.marginTop = '0.6rem';
+      el.style.fontSize = '0.9rem';
+      const anchor = tableEl.closest('.table-wrap, .scroll-wrap, .table-scroll') || tableEl;
+      anchor.insertAdjacentElement('afterend', el);
+      return el;
+    }
+
+    async function render3y0lHistory() {
       const historyMetaEl = document.getElementById('history3y0lMeta');
       const updatedEl = document.getElementById('history3y0lUpdated');
       const tableEl = document.getElementById('history3y0lTable');
       if (!tableEl) return;
+      const summaryEl = ensureHistorySummaryEl(tableEl);
 
       const BAND_TO_CODE = {
         '160m': '1',
@@ -442,6 +456,25 @@
             historyMetaEl.textContent = `Basis: TX ${tx} → RX ${rx} · Monate ${months} ab ${minYear} · Fehler: ${data.error}`;
           } else {
             historyMetaEl.textContent = `Basis: TX ${tx} → RX ${rx} · Monate ${months} ab ${minYear} · ${total} Spots (read-only)`;
+          }
+        }
+
+        if (summaryEl) {
+          const topCalls = Array.isArray(data.top_tx_calls) ? data.top_tx_calls : [];
+          if (topCalls.length) {
+            const list = topCalls
+              .slice(0, 10)
+              .map((item) => {
+                if (typeof item === 'string') return escapeHtml(item);
+                const call = escapeHtml(item.call ?? item.tx_sign ?? '');
+                const count = item.spots ?? item.count;
+                return count != null ? `${call} (${count})` : call;
+              })
+              .filter(Boolean)
+              .join(', ');
+            summaryEl.innerHTML = `<strong>Sender-Calls (Top):</strong> ${list} · Quelle: ${escapeHtml(data.source || 'wspr.live')}`;
+          } else {
+            summaryEl.innerHTML = `<strong>Sender-Zusammenfassung:</strong> In <code>3y0l_history.json</code> sind keine Einzel-Calls gespeichert – nur aggregierte Grid-Referenz <strong>TX ${escapeHtml(tx)} → RX ${escapeHtml(rx)}</strong> (Monate ${escapeHtml(months)} ab ${escapeHtml(minYear)}, ${Number(total).toLocaleString('de-DE')} Spots über <code>${escapeHtml(data.source || 'wspr.live')}</code>).`;
           }
         }
 
@@ -495,6 +528,7 @@
         }
       } catch (err) {
         if (historyMetaEl) historyMetaEl.textContent = `Historische Daten konnten nicht geladen werden (${err.message}).`;
+        if (summaryEl) summaryEl.textContent = '';
       }
     }
 
