@@ -556,31 +556,77 @@
   }
 
   function escapeHtml(val) {
-  return String(val ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatSavedUtc(raw) {
+    if (!raw) return '–';
+    const str = String(raw).trim();
+    const parsed = new Date(str);
+    if (!Number.isNaN(parsed.getTime())) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${parsed.getUTCFullYear()}-${pad(parsed.getUTCMonth() + 1)}-${pad(parsed.getUTCDate())} ` +
+        `${pad(parsed.getUTCHours())}:${pad(parsed.getUTCMinutes())}:${pad(parsed.getUTCSeconds())} UTC`;
+    }
+    return str
+      .replace('T', ' ')
+      .replace(/([+-]\d{2}:?\d{2}|Z)$/i, '')
+      .replace(/\s+UTC$/i, '')
+      .trim() + ' UTC';
+  }
+
+  function formatJsonStamp(raw) {
+    if (!raw) return '–';
+    const str = String(raw).trim();
+    const parsed = new Date(str);
+    if (!Number.isNaN(parsed.getTime())) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${parsed.getUTCFullYear()}-${pad(parsed.getUTCMonth() + 1)}-${pad(parsed.getUTCDate())} ` +
+        `${pad(parsed.getUTCHours())}:${pad(parsed.getUTCMinutes())} UTC`;
+    }
+    return str.replace('T', ' ').replace(/\.\d+/, '');
   }
 
   async function renderVersionMenu() {
     const tbody = document.getElementById('versionMenuBody');
     const meta = document.getElementById('versionMenuMeta');
     if (!tbody) return;
-  
+
     try {
       const res = await fetch(`./data/online/versions.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const manifest = await res.json();
       const files = Array.isArray(manifest.files) ? manifest.files : [];
-  
+
       if (meta) meta.textContent = `Manifest: ${manifest.generated_at_utc || '–'}`;
-  
+
+      const jsonStamps = new Map();
+      const jsonFiles = files.filter((f) => f.type === 'JSON' && f.file);
+      await Promise.all(jsonFiles.map(async (f) => {
+        const relUrl = `./${f.file}`;
+        const cached = cache.get(relUrl);
+        if (cached && !cached.error && cached.json) {
+          const ts = extractTimestamp(cached.json) || cached.json.updated_local || null;
+          if (ts) {
+            jsonStamps.set(f.file, ts);
+            return;
+          }
+        }
+        try {
+          const { json } = await fetchJson(relUrl);
+          const ts = extractTimestamp(json) || json?.updated_local || null;
+          if (ts) jsonStamps.set(f.file, ts);
+        } catch (_) {}
+      }));
+
       tbody.innerHTML = files.map((f) => {
         const kb = `${((Number(f.size_bytes) || 0) / 1024).toFixed(1)} KB`;
-        const cachedJson = cache.get(`./${f.file}`);
-        const jsonTs = cachedJson && !cachedJson.error ? (extractTimestamp(cachedJson.json) || '–') : '–';
-        const saved = String(f.saved_utc || f.mtime_utc || '–').replace('T', ' ').replace(/\+00:00$/, ' UTC');
+        const saved = formatSavedUtc(f.saved_utc || f.mtime_utc);
+        const jsonTs = f.type === 'JSON' ? formatJsonStamp(jsonStamps.get(f.file)) : '–';
         return `<tr>
           <td style="font-family:monospace;">${escapeHtml(f.file)}</td>
           <td>${escapeHtml(f.type || '')}</td>
