@@ -487,7 +487,6 @@
       const updatedEl = document.getElementById('history3y0lUpdated');
       const tableEl = document.getElementById('history3y0lTable');
       if (!tableEl) return;
-      const summaryEl = ensureHistorySummaryEl(tableEl);
       ensureHistoryFilterBox(summaryEl);
 
       const BAND_TO_CODE = {
