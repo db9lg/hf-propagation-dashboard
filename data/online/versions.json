@@ -1,201 +1,201 @@
 {
-  "generated_at_utc": "2027-01-01 22:19 UTC",
+  "generated_at_utc": "2027-01-01 22:33 UTC",
   "files": [
     {
       "file": "index.html",
       "type": "HTML",
       "size_bytes": 19514,
       "saved_utc": "2027-01-01T15:30:31+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "3y0l.html",
       "type": "HTML",
       "size_bytes": 35855,
       "saved_utc": "2027-01-01T19:55:00+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "assets/dashboard.css",
       "type": "CSS",
       "size_bytes": 7330,
       "saved_utc": "2027-01-01T14:55:45+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "assets/index.css",
       "type": "CSS",
       "size_bytes": 6378,
       "saved_utc": "2027-01-01T14:56:07+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "assets/3y0l.css",
       "type": "CSS",
       "size_bytes": 8200,
       "saved_utc": "2027-01-01T18:40:54+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "assets/index.js",
       "type": "JS",
       "size_bytes": 33978,
       "saved_utc": "2027-01-01T15:50:40+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "assets/3y0l.js",
       "type": "JS",
       "size_bytes": 32321,
       "saved_utc": "2027-01-01T20:23:49+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/wspr_1h_DL.json",
       "type": "JSON",
       "size_bytes": 1086397,
       "saved_utc": "2026-12-27T16:44:36Z",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/wspr_3y0l.json",
       "type": "JSON",
       "size_bytes": 877,
-      "saved_utc": "2027-01-01 22:18 UTC",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "saved_utc": "2027-01-01 22:32 UTC",
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/wspr_3y0l_24h.json",
       "type": "JSON",
       "size_bytes": 13520,
-      "saved_utc": "2027-01-01 22:18 UTC",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "saved_utc": "2027-01-01 22:32 UTC",
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/wspr_radar_dl.json",
       "type": "JSON",
       "size_bytes": 139597,
       "saved_utc": "2027-01-01T21:45:51Z",
-      "mtime_utc": "2027-01-01 22:19 UTC"
+      "mtime_utc": "2027-01-01 22:33 UTC"
     },
     {
       "file": "data/online/dk0wcy.json",
       "type": "JSON",
       "size_bytes": 2094,
       "saved_utc": "2026-12-27T18:19:39Z",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/muf3k-global.json",
       "type": "JSON",
       "size_bytes": 19245,
       "saved_utc": "2027-01-01T21:41:21Z",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/muf3k-juliusruh_1M.json",
       "type": "JSON",
       "size_bytes": 38288,
       "saved_utc": "2027-01-01T21:45:51Z",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "data/online/propagation_corr.json",
       "type": "JSON",
       "size_bytes": 953,
-      "saved_utc": "2027-01-01T21:19:26Z",
-      "mtime_utc": "2027-01-01 22:19 UTC"
+      "saved_utc": "2027-01-01T22:19:09Z",
+      "mtime_utc": "2027-01-01 22:33 UTC"
     },
     {
       "file": "data/online/3y0l_history.json",
       "type": "JSON",
       "size_bytes": 34525,
-      "saved_utc": "2027-01-01 22:18 UTC",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "saved_utc": "2027-01-01 22:32 UTC",
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/build_3y0l_history.py",
       "type": "PY",
       "size_bytes": 3993,
       "saved_utc": "2027-01-01T18:23:48+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/build_wspr_radar.py",
       "type": "PY",
       "size_bytes": 23625,
       "saved_utc": "2027-01-01T12:53:11+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/collect_dk0wcy.py",
       "type": "PY",
       "size_bytes": 10690,
       "saved_utc": "2026-12-27T16:54:23+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/collect_muf3k.py",
       "type": "PY",
       "size_bytes": 18089,
       "saved_utc": "2026-12-31T14:41:57+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/collect_wspr.py",
       "type": "PY",
       "size_bytes": 22406,
       "saved_utc": "2026-12-28T19:42:22+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/ensure_map.py",
       "type": "PY",
       "size_bytes": 8120,
       "saved_utc": "2026-12-27T16:27:18+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/fetch_propagation_corr.py",
       "type": "PY",
       "size_bytes": 3131,
       "saved_utc": "2026-12-31T17:38:41+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/render_muf3k_juliusruh.py",
       "type": "PY",
       "size_bytes": 18474,
       "saved_utc": "2026-12-31T15:47:34+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/render_muf3k_world.py",
       "type": "PY",
       "size_bytes": 12117,
       "saved_utc": "2026-12-30T19:15:17+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/render_propagation_corr.py",
       "type": "PY",
       "size_bytes": 4359,
       "saved_utc": "2026-12-31T17:39:06+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/render_wspr_3y0l_map.py",
       "type": "PY",
       "size_bytes": 10539,
       "saved_utc": "2026-12-28T19:20:56+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     },
     {
       "file": "scripte/update_band_forecast.py",
       "type": "PY",
       "size_bytes": 11154,
       "saved_utc": "2026-12-30T14:22:47+01:00",
-      "mtime_utc": "2027-01-01 22:18 UTC"
+      "mtime_utc": "2027-01-01 22:32 UTC"
     }
   ]
 }
