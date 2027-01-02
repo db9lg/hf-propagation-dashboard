@@ -2,7 +2,7 @@
   "source": "https://prop.kc2g.com/api/stations.json",
   "snapshot": true,
   "stations": 86,
-  "updated_at_utc": "2027-01-02T06:41:23.443180+00:00",
+  "updated_at_utc": "2027-01-02T07:41:18.781375+00:00",
   "stale_after_minutes": 120,
   "europe_max_muf": 23.605,
   "europe_stations": [
@@ -14,7 +14,7 @@
       "time": "2027-01-02T06:13:16",
       "muf3000": 5.525,
       "fof2": 1.65,
-      "age_minutes": 28,
+      "age_minutes": 88,
       "is_stale": false,
       "status": "ok"
     },
@@ -26,7 +26,7 @@
       "time": "2027-01-02T06:10:00",
       "muf3000": 8.512,
       "fof2": 2.45,
-      "age_minutes": 31,
+      "age_minutes": 91,
       "is_stale": false,
       "status": "ok"
     },
@@ -38,7 +38,7 @@
       "time": "2027-01-02T06:00:00",
       "muf3000": 8.613,
       "fof2": 2.45,
-      "age_minutes": 41,
+      "age_minutes": 101,
       "is_stale": false,
       "status": "ok"
     },
@@ -50,7 +50,7 @@
       "time": "2024-08-22T19:00:00",
       "muf3000": 21.54,
       "fof2": 7.15,
-      "age_minutes": 1241981,
+      "age_minutes": 1242041,
       "is_stale": true,
       "status": "stale"
     },
@@ -62,7 +62,7 @@
       "time": "2027-01-02T06:00:00",
       "muf3000": 12.709,
       "fof2": 3.45,
-      "age_minutes": 41,
+      "age_minutes": 101,
       "is_stale": false,
       "status": "ok"
     },
@@ -74,7 +74,7 @@
       "time": "2027-01-02T06:10:01",
       "muf3000": 10.141,
       "fof2": 2.95,
-      "age_minutes": 31,
+      "age_minutes": 91,
       "is_stale": false,
       "status": "ok"
     },
@@ -86,7 +86,7 @@
       "time": "2024-08-22T19:07:30",
       "muf3000": 23.643,
       "fof2": 8.275,
-      "age_minutes": 1241974,
+      "age_minutes": 1242034,
       "is_stale": true,
       "status": "stale"
     },
@@ -98,7 +98,7 @@
       "time": "2023-05-20T12:30:00",
       "muf3000": 10.884,
       "fof2": 4.549,
-      "age_minutes": 1904771,
+      "age_minutes": 1904831,
       "is_stale": true,
       "status": "stale"
     },
@@ -110,7 +110,7 @@
       "time": "2027-01-02T06:10:00",
       "muf3000": 23.605,
       "fof2": 6.16,
-      "age_minutes": 31,
+      "age_minutes": 91,
       "is_stale": false,
       "status": "ok"
     },
@@ -122,9 +122,9 @@
       "time": "2027-01-02T05:26:59",
       "muf3000": 6.818,
       "fof2": 2.25,
-      "age_minutes": 74,
-      "is_stale": false,
-      "status": "ok"
+      "age_minutes": 134,
+      "is_stale": true,
+      "status": "stale"
     }
   ],
   "data": [
@@ -835,9 +835,9 @@
       "name": "Tucuman, Argentina TUJ2O",
       "lat": -26.9,
       "lon": -65.4,
-      "time": "2027-01-02T06:20:00",
-      "muf3000": 22.4,
-      "fof2": 7.8
+      "time": "2027-01-02T07:20:00",
+      "muf3000": 20.6,
+      "fof2": 7.5
     },
     {
       "station": "TV51R",
