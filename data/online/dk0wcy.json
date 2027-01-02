@@ -1,28 +1,28 @@
 {
   "source": "http://dk0wcy.de/magnetogram/",
   "latest": {
-    "time": "2027-01-01T23:21:00+00:00",
+    "time": "2027-01-02T00:21:00+00:00",
     "observed_utc": null,
     "planetary_a": "n/a",
-    "kiel_a": 19,
+    "kiel_a": 21,
     "sunspot_number": 84,
     "solar_flux": 111.5,
-    "kiel_3h_k": 5,
-    "kiel_current_k": 4.58,
+    "kiel_3h_k": 4,
+    "kiel_current_k": 4.49,
     "aurora": "no",
     "solar_activity": "eruptive",
     "geomagnetic_field": "major storm"
   },
   "data": [
     {
-      "time": "2027-01-01T23:21:00+00:00",
+      "time": "2027-01-02T00:21:00+00:00",
       "observed_utc": null,
       "planetary_a": "n/a",
-      "kiel_a": 19,
+      "kiel_a": 21,
       "sunspot_number": 84,
       "solar_flux": 111.5,
-      "kiel_3h_k": 5,
-      "kiel_current_k": 4.58,
+      "kiel_3h_k": 4,
+      "kiel_current_k": 4.49,
       "aurora": "no",
       "solar_activity": "eruptive",
       "geomagnetic_field": "major storm"
@@ -81,5 +81,5 @@
     }
   ],
   "rows": 5,
-  "updated_at_utc": "2027-01-01T23:21:16.358057+00:00"
+  "updated_at_utc": "2027-01-02T00:21:19.140323+00:00"
 }
