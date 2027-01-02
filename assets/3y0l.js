@@ -487,6 +487,8 @@
       const updatedEl = document.getElementById('history3y0lUpdated');
       const tableEl = document.getElementById('history3y0lTable');
       if (!tableEl) return;
+
+      const summaryEl = ensureHistorySummaryEl(tableEl);
       ensureHistoryFilterBox(summaryEl);
 
       const BAND_TO_CODE = {
@@ -511,7 +513,7 @@
       };
 
       try {
-        const resp = await fetch('./data/online/3y0l_history.json', { cache: 'no-store' });
+        const resp = await fetch(`./data/online/3y0l_history.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
@@ -606,6 +608,10 @@
       } catch (err) {
         if (historyMetaEl) historyMetaEl.textContent = `Historische Daten konnten nicht geladen werden (${err.message}).`;
         if (summaryEl) summaryEl.textContent = '';
+        const historyTbody = tableEl.querySelector('tbody');
+        if (historyTbody) {
+          historyTbody.innerHTML = `<tr><td colspan="12">Keine Daten geladen (${escapeHtml(err.message)}).</td></tr>`;
+        }
       }
     }
 
