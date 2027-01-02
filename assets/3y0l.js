@@ -519,7 +519,7 @@
       });
 
       const maxVal = Math.max(1, ...series.flatMap((s) => s.values));
-      const pad = { top: 14, right: 18, bottom: 38, left: 54 };
+      const pad = { top: 14, right: 54, bottom: 38, left: 54 };
       const plotW = Math.max(10, cssWidth - pad.left - pad.right);
       const plotH = Math.max(10, cssHeight - pad.top - pad.bottom);
 
@@ -552,7 +552,8 @@
         ctx.fillText(`${String(h).padStart(2, '0')}:00`, x, pad.top + plotH + 10);
       }
 
-      // Band-Linien
+      // Band-Linien + Direktbeschriftung am Linienende
+      const labelCandidates = [];
       for (const s of series) {
         ctx.strokeStyle = s.color;
         ctx.lineWidth = 2;
@@ -564,6 +565,42 @@
           else ctx.lineTo(x, y);
         });
         ctx.stroke();
+
+        const lastVal = s.values[s.values.length - 1] ?? 0;
+        const maxSeriesVal = Math.max(...s.values);
+        if (maxSeriesVal > 0) {
+          labelCandidates.push({
+            band: s.band,
+            color: s.color,
+            y: pad.top + plotH - (lastVal / maxVal) * plotH
+          });
+        }
+      }
+
+      // Überlappung der Band-Labels am rechten Rand vermeiden
+      labelCandidates.sort((a, b) => a.y - b.y);
+      const minGap = 12;
+      for (let i = 1; i < labelCandidates.length; i += 1) {
+        if (labelCandidates[i].y - labelCandidates[i - 1].y < minGap) {
+          labelCandidates[i].y = labelCandidates[i - 1].y + minGap;
+        }
+      }
+      const maxY = pad.top + plotH;
+      if (labelCandidates.length && labelCandidates[labelCandidates.length - 1].y > maxY) {
+        labelCandidates[labelCandidates.length - 1].y = maxY;
+        for (let i = labelCandidates.length - 2; i >= 0; i -= 1) {
+          if (labelCandidates[i + 1].y - labelCandidates[i].y < minGap) {
+            labelCandidates[i].y = labelCandidates[i + 1].y - minGap;
+          }
+        }
+      }
+
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (const lbl of labelCandidates) {
+        ctx.fillStyle = lbl.color;
+        ctx.fillText(lbl.band, pad.left + plotW + 6, lbl.y);
       }
 
       // Legende
