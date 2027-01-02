@@ -482,6 +482,98 @@
       return el;
     }
 
+    const BAND_COLORS = {
+      '160m': '#6d28d9',
+      '80m': '#2563eb',
+      '60m': '#0891b2',
+      '40m': '#0d9488',
+      '30m': '#16a34a',
+      '20m': '#65a30d',
+      '17m': '#ca8a04',
+      '15m': '#ea580c',
+      '12m': '#dc2626',
+      '10m': '#db2777',
+      '6m': '#475569'
+    };
+
+    function render3y0lHistoryChart(bands, matrix, getCellSpots) {
+      const canvas = document.getElementById('history3y0lChart');
+      const legendEl = document.getElementById('history3y0lLegend');
+      if (!canvas || !Array.isArray(bands) || !bands.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const cssWidth = canvas.clientWidth || 960;
+      const cssHeight = 320;
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      const hours = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+      const series = bands.map((band, idx) => {
+        const color = BAND_COLORS[band] || `hsl(${(idx * 37) % 360} 70% 45%)`;
+        const values = hours.map((h) => getCellSpots(matrix[h] || {}, band));
+        return { band, color, values };
+      });
+
+      const maxVal = Math.max(1, ...series.flatMap((s) => s.values));
+      const pad = { top: 14, right: 18, bottom: 38, left: 54 };
+      const plotW = Math.max(10, cssWidth - pad.left - pad.right);
+      const plotH = Math.max(10, cssHeight - pad.top - pad.bottom);
+
+      // Grid & Y-Achse (Spots)
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const ticks = 5;
+      for (let i = 0; i <= ticks; i += 1) {
+        const frac = i / ticks;
+        const val = Math.round(maxVal * frac);
+        const y = pad.top + plotH - frac * plotH;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.fillText(String(val), pad.left - 8, y);
+      }
+
+      // X-Achse (UTC)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let h = 0; h < 24; h += 2) {
+        const x = pad.left + (h / 23) * plotW;
+        ctx.fillStyle = '#475569';
+        ctx.fillText(`${String(h).padStart(2, '0')}:00`, x, pad.top + plotH + 10);
+      }
+
+      // Band-Linien
+      for (const s of series) {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        s.values.forEach((val, h) => {
+          const x = pad.left + (h / 23) * plotW;
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          if (h === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // Legende
+      if (legendEl) {
+        legendEl.innerHTML = series
+          .map((s) => `<span style="display:inline-flex;align-items:center;gap:0.35rem;"><span style="width:12px;height:3px;background:${s.color};display:inline-block;border-radius:2px;"></span>${escapeHtml(s.band)}</span>`)
+          .join('');
+      }
+    }
+
     async function render3y0lHistory() {
       const historyMetaEl = document.getElementById('history3y0lMeta');
       const updatedEl = document.getElementById('history3y0lUpdated');
@@ -605,6 +697,8 @@
           }
           historyTbody.innerHTML = rowsHtml.join('');
         }
+
+        render3y0lHistoryChart(bands, matrix, getCellSpots);
       } catch (err) {
         if (historyMetaEl) historyMetaEl.textContent = `Historische Daten konnten nicht geladen werden (${err.message}).`;
         if (summaryEl) summaryEl.textContent = '';
